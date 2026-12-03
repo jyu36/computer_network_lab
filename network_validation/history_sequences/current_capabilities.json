@@ -1,0 +1,2625 @@
+[
+  {
+    "id": "history_policy_replacement",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "Replacing a blocklist removes old restrictions and preserves only the requested set.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "replace_B_with_C",
+        "blocked": [
+          "$other"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B_and_C",
+        "blocked": [
+          "$destination",
+          "$other"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "remove_only_C",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "remove_only_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "allow_all",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "history_repeated_policy_updates",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "Repeated identical updates do not change semantics or leave persistent drop rules.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "repeat_block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "allow_all",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "repeat_allow_all",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "repeat_allow_all_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B_again",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_again_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "final_allow_all",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_allow_all_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "history_blocked_destination_moves_twice",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "A blocked destination remains blocked through repeated moves and recovers at its latest location.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "first_move_B",
+        "host": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "first_move_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "second_move_B",
+        "host": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "second_move_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "unblock_at_latest_location",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_at_latest_location_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "reblock_after_recovery",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_after_recovery_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "history_source_moves_during_block",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "Source movement must not bypass a destination block or change destination-only policy into source isolation.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_A_while_B_blocked",
+        "host": "$source"
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_B_blocked_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "unblock_after_source_move",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "unblock_after_source_move_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "reblock_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reblock_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_A_again",
+        "host": "$source"
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_again_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "final_recovery",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "history_interleaved_moves_and_replacements",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "Moving different hosts between policy replacements must preserve current policy and latest host locations.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_blocked_B",
+        "host": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "replace_B_with_C",
+        "blocked": [
+          "$other"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_A_while_C_blocked",
+        "host": "$source"
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_A_while_C_blocked_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_blocked_C",
+        "host": "$other"
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_blocked_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B_and_C",
+        "blocked": [
+          "$destination",
+          "$other"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_and_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "allow_all_at_latest_locations",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "allow_all_at_latest_locations_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "history_invalid_updates_between_moves",
+    "stage": "runtime",
+    "scenario": "trace",
+    "description": "Rejected requests must preserve the last accepted policy even after movement and prior valid updates.",
+    "initial_blocked": [],
+    "steps": [
+      {
+        "op": "learn"
+      },
+      {
+        "op": "cache",
+        "source": "$source",
+        "destination": "$destination"
+      },
+      {
+        "op": "cache",
+        "source": "$other",
+        "destination": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "initial_allowed_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "block_B",
+        "blocked": [
+          "$destination"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "block_B_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "invalid_policy",
+        "label": "reject_extra_key",
+        "body": {
+          "blocked": [],
+          "extra": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_extra_key_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "move",
+        "label": "move_B_after_rejection",
+        "host": "$destination"
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "move_B_after_rejection_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "invalid_policy",
+        "label": "reject_malformed_mac",
+        "body": {
+          "blocked": [
+            "invalid"
+          ]
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_malformed_mac_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": false
+        }
+      },
+      {
+        "op": "policy",
+        "label": "replace_B_with_C",
+        "blocked": [
+          "$other"
+        ]
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "replace_B_with_C_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "invalid_policy",
+        "label": "reject_wrong_type",
+        "body": {
+          "blocked": "not-a-list"
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": false
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "reject_wrong_type_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "policy",
+        "label": "final_recovery",
+        "blocked": []
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_source_to_destination",
+        "source": "$source",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_source_to_other",
+        "source": "$source",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_destination_to_source",
+        "source": "$destination",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_destination_to_other",
+        "source": "$destination",
+        "destination": "$other",
+        "expect": {
+          "$other": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_other_to_source",
+        "source": "$other",
+        "destination": "$source",
+        "expect": {
+          "$source": true
+        }
+      },
+      {
+        "op": "observe",
+        "label": "final_recovery_other_to_destination",
+        "source": "$other",
+        "destination": "$destination",
+        "expect": {
+          "$destination": true
+        }
+      }
+    ]
+  }
+]

@@ -154,7 +154,7 @@ class LearningController(app_manager.RyuApp):
                 'errors': [dict(error) for error in self._errors],
             }
 
-    def synchronize(self):
+›    def synchronize(self):
         # This method runs in the WSGI request greenlet, never in an OpenFlow
         # handler. Yield while waiting so those handlers can deliver replies.
         with self._lock:

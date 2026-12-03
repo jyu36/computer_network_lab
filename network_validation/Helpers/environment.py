@@ -66,6 +66,11 @@ class NetworkTestEnvironment(PacketObserver):
         self.configuration = options.network_configuration
         self.host_names = self.configuration.host_names
         self.roles = self.configuration.roles
+        # Port renumbering leaves the Linux/OVS interface name unchanged.
+        self.host_switch_interfaces = {
+            host: "%s-eth%d" % (switch, port)
+            for host, (switch, port) in self.configuration.attachments.items()
+        }
         aliases = {"$" + role: host for role, host in self.roles.items()}
 
         def resolve(value):
@@ -554,7 +559,7 @@ class NetworkTestEnvironment(PacketObserver):
         """Move a host to an unused port on its switch and verify relearning."""
         switch, old_port = self.configuration.attachments[moved_host_name]
         new_port = self.configuration.unused_port(switch)
-        interface = "%s-eth%d" % (switch, old_port)
+        interface = self.host_switch_interfaces[moved_host_name]
         run_command(
             ["ovs-vsctl", "set", "Interface", interface, "ofport_request=%d" % new_port]
         )

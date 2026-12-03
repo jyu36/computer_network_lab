@@ -84,6 +84,13 @@ The previous CLI spellings such as `--stock-base` and `--cases` remain aliases.
 
 ## Coverage and deliberate bugs
 
+Six optional history scenarios combine repeated policy changes, host movement,
+and rejected updates, checking all six directed actor pairs after every action.
+See [History-sensitive evaluation](network_validation/history_sequences/README.md)
+for the case file, Ubuntu commands, and proposed exception/quarantine sequences
+for the next maintenance experiment. These scenarios have local suite checks;
+their real Mininet/OVS execution is not yet validated.
+
 The default expanded-controller run selects all nine cases across all seven network
 configurations (63 independent experiments). `--configuration single_switch_3_hosts`
 selects one fixture; `--case-id known_destination_forwarding` selects one case. `--plan`

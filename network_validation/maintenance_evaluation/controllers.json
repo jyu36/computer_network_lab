@@ -1,0 +1,99 @@
+{
+  "purpose": "Evaluate the accumulated Week 3 runtime controllers for Attempts 01, 02 and 05.",
+  "baseline_note": "Baseline snapshots copied from committed Git sources; unrelated working-tree edits excluded. Do not edit frozen snapshots.",
+  "controllers": [
+    {
+      "controller": "attempt_01",
+      "starting_controller": "network_validation/maintenance_evaluation/baselines/attempt_01.py",
+      "starting_sha256": "6ebcd9bd02d623d7df5b3886e78619c3be92de51bfaf069c5bc69a755c8605ca",
+      "baseline_original_path": "week_three/PASS_attempt_01/controller.py",
+      "baseline_git_commit": "35a8664269616229cfaf0f73048b949db1025f95",
+      "controller_path": "week_three/PASS_attempt_01/runtime/controller.py",
+      "sha256": "94a6c0404204b6385efd38c24f23076b32c74eb5eeafab9d283d9424b7a7fb81",
+      "stages": [
+        {
+          "stage": "baseline",
+          "path": "network_validation/maintenance_evaluation/baselines/attempt_01.py",
+          "sha256": "6ebcd9bd02d623d7df5b3886e78619c3be92de51bfaf069c5bc69a755c8605ca"
+        },
+        {
+          "stage": "blocking",
+          "path": "week_three/PASS_attempt_01/blocking/controller.py",
+          "sha256": "3df26409bfa0d9cd5e57d00a1d8ac031e5e97ea8cccf96ca2320407c8c5e8710"
+        },
+        {
+          "stage": "movement",
+          "path": "week_three/PASS_attempt_01/movement/controller.py",
+          "sha256": "e545206cc7b22f248f6a8abbe2990ea17e6a0da89795e08590c8dbd79857ae97"
+        },
+        {
+          "stage": "runtime",
+          "path": "week_three/PASS_attempt_01/runtime/controller.py",
+          "sha256": "94a6c0404204b6385efd38c24f23076b32c74eb5eeafab9d283d9424b7a7fb81"
+        }
+      ]
+    },
+    {
+      "controller": "attempt_02",
+      "starting_controller": "network_validation/maintenance_evaluation/baselines/attempt_02.py",
+      "starting_sha256": "d8525fab89e14d5cb165d77a71f6833c7174338142fb0f9169a1dfca73910f38",
+      "baseline_original_path": "week_three/PASS_attempt_02/controller.py",
+      "baseline_git_commit": "35a8664269616229cfaf0f73048b949db1025f95",
+      "controller_path": "week_three/PASS_attempt_02/runtime/controller.py",
+      "sha256": "31dacbbd27634122b98d76efbd7c7e7220f9b7c38bcddc8d3b4f45730f323231",
+      "stages": [
+        {
+          "stage": "baseline",
+          "path": "network_validation/maintenance_evaluation/baselines/attempt_02.py",
+          "sha256": "d8525fab89e14d5cb165d77a71f6833c7174338142fb0f9169a1dfca73910f38"
+        },
+        {
+          "stage": "blocking",
+          "path": "week_three/PASS_attempt_02/blocking/controller.py",
+          "sha256": "6b14d160122116a385c46dc20246aa72563fcfc04305ec0546e16e08c7a3c807"
+        },
+        {
+          "stage": "movement",
+          "path": "week_three/PASS_attempt_02/movement/controller.py",
+          "sha256": "b3cda6d62b56dd6aafad9ac4b6cd9b39deab8689341644bca0f8f61070eacde0"
+        },
+        {
+          "stage": "runtime",
+          "path": "week_three/PASS_attempt_02/runtime/controller.py",
+          "sha256": "31dacbbd27634122b98d76efbd7c7e7220f9b7c38bcddc8d3b4f45730f323231"
+        }
+      ]
+    },
+    {
+      "controller": "attempt_05",
+      "starting_controller": "network_validation/maintenance_evaluation/baselines/attempt_05.py",
+      "starting_sha256": "261839d0a5931c413c4331497880483453c89e8b46afd2f3d3a786fcf505f3a9",
+      "baseline_original_path": "week_three/PASS_attempt_05/controller.py",
+      "baseline_git_commit": "35a8664269616229cfaf0f73048b949db1025f95",
+      "controller_path": "week_three/PASS_attempt_05/runtime/controller.py",
+      "sha256": "9672f387c677987618095767d6f11a2f175afd72726c8342cf1233e2ab1691c7",
+      "stages": [
+        {
+          "stage": "baseline",
+          "path": "network_validation/maintenance_evaluation/baselines/attempt_05.py",
+          "sha256": "261839d0a5931c413c4331497880483453c89e8b46afd2f3d3a786fcf505f3a9"
+        },
+        {
+          "stage": "blocking",
+          "path": "week_three/PASS_attempt_05/blocking/controller.py",
+          "sha256": "7077e4738dae3c09b916b4236b9107527526579445f6ff1e54c7e773d36ac3f3"
+        },
+        {
+          "stage": "movement",
+          "path": "week_three/PASS_attempt_05/movement/controller.py",
+          "sha256": "8c1ba2f0127a71a4f5a3a64ccb93d52102d0d9305cf09699a20374ccdbbcc199"
+        },
+        {
+          "stage": "runtime",
+          "path": "week_three/PASS_attempt_05/runtime/controller.py",
+          "sha256": "9672f387c677987618095767d6f11a2f175afd72726c8342cf1233e2ab1691c7"
+        }
+      ]
+    }
+  ]
+}

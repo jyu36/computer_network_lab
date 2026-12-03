@@ -282,8 +282,13 @@ def main():
             if options.verbose:
                 print("RUN %s / %s" % (configuration.name, test_case["id"]), flush=True)
             case_started = time.monotonic()
+            phase_started = case_started
+            active_phase = "startup"
             try:
                 test_environment.start_network_and_controller()
+                test_result["startup_seconds"] = round(time.monotonic() - phase_started, 3)
+                active_phase = "scenario"
+                phase_started = time.monotonic()
                 test_environment.run_test_scenario()
             except AssertionError as error:
                 test_result.update(
@@ -303,12 +308,19 @@ def main():
                     status="ERROR", error=str(error), traceback=traceback.format_exc()
                 )
             finally:
+                test_result[active_phase + "_seconds"] = round(
+                    time.monotonic() - phase_started, 3
+                )
+                cleanup_started = time.monotonic()
                 # Attempt cleanup even after a failed assertion or execution error.
                 try:
                     test_environment.cleanup()
                 except Exception as error:
                     test_result.update(status="ERROR", cleanup_error=repr(error))
                     cleanup_failed = True
+                test_result["cleanup_seconds"] = round(
+                    time.monotonic() - cleanup_started, 3
+                )
             test_result["duration_seconds"] = round(time.monotonic() - case_started, 3)
             table_statuses = [
                 event["forwarding_table_check"]["status"]
