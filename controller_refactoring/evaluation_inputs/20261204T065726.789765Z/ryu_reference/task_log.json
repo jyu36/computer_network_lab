@@ -1,0 +1,59 @@
+{
+  "input_sha256": "ad84f1e9e861b6ae8c2d26b51b7d60b785d9e31e4966dfe110ed45575cd1b1c5",
+  "output_sha256": "af1a854b79389cd7e2c4ac06f4cd7256ed909b4f335c7072f4038e1fe26ba4ee",
+  "refactorings": [
+    {
+      "description": "Encapsulated barrier request creation, reply registration, sending, and reply matching in BarrierSynchronization.",
+      "affected_symbols": [
+        "BarrierSynchronization.send_requests",
+        "BarrierSynchronization.accept_reply",
+        "ExampleSwitch13.synchronize",
+        "ExampleSwitch13.barrier_reply_handler"
+      ],
+      "reasoning": "Keeps transaction tracking with its owning state and simplifies controller orchestration. All expected replies are still registered before any send, under the existing state lock; synchronization registration, deadline placement, failure checks, exception handling, and finally cleanup retain their order."
+    },
+    {
+      "description": "Extracted defensive Ethernet and ingress-port parsing into a static helper.",
+      "affected_symbols": [
+        "ExampleSwitch13._parse_packet_input",
+        "ExampleSwitch13._packet_in_handler"
+      ],
+      "reasoning": "Separates malformed-packet and LLDP rejection from learning and forwarding while preserving the parsing exception boundary and all state changes under the existing lock."
+    },
+    {
+      "description": "Computed sorted policy additions and removals once per policy replacement.",
+      "affected_symbols": [
+        "ExampleSwitch13._replace_policy"
+      ],
+      "reasoning": "Avoids repeating identical set differences and sorting for each connected switch. Each switch still receives new destination drops before obsolete drops are removed, in the same sorted order."
+    }
+  ],
+  "local_corrections": [],
+  "checks": [
+    {
+      "check": "Before editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "ad84f1e9e861b6ae8c2d26b51b7d60b785d9e31e4966dfe110ed45575cd1b1c5"
+    },
+    {
+      "check": "ast.parse(source, filename='controller.py', feature_version=(3, 10))",
+      "result": "passed",
+      "output": "Parsed successfully using the Python 3.10 grammar; controller and dependencies were not imported."
+    },
+    {
+      "check": "After editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "af1a854b79389cd7e2c4ac06f4cd7256ed909b4f335c7072f4038e1fe26ba4ee"
+    },
+    {
+      "check": "Manual review of the final controller.py against the supplied source read before editing",
+      "result": "completed",
+      "output": "Reviewed extracted parsing and barrier logic, lock scope, policy message ordering, unchanged HTTP handlers, packet-buffer handling, host movement handling, and retained copyright/license. This review does not establish runtime equivalence."
+    }
+  ],
+  "unresolved_issues": [
+    "Ryu loading, OpenFlow behavior, network correctness, concurrency, and HTTP integration have not been exercised. Python syntax checking and source review do not establish behavior preservation.",
+    "No specific pre-existing defect was confirmed during this refactoring."
+  ],
+  "integration_tests": "not_run"
+}

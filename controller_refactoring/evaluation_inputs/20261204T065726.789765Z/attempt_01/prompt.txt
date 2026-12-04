@@ -1,0 +1,26 @@
+Refactor the supplied controller.py to make the code cleaner, shorter, and
+easier to maintain and extend, while preserving its existing behavior.
+
+You decide which parts to change and how to refactor them.
+
+What you may change
+- Internal organization, functions, classes, helper methods, private names and
+  data structures, provided the controller continues to behave the same way.
+- The amount and arrangement of code needed to implement the existing features.
+
+What you must preserve
+- All existing features: MAC learning, flooding, cached forwarding, packet-buffer
+  handling, destination blocking, host movement and runtime policy replacement.
+- The existing HTTP endpoints, request/response formats, validation rules,
+  status reporting, synchronization guarantees, and error/timeout behavior.
+- Correct behavior across the supported switches, hosts and disconnected
+  components. Do not hard-code a particular test network.
+- A standalone controller.py compatible with the existing Python 3.10/Ryu
+  environment, without adding dependencies. Retain license/copyright notices.
+
+Do not add or remove features, weaken correctness checks, or change externally
+observable behavior to shorten the code. Keep the code readable.
+
+Follow AGENTS.md for workspace restrictions and output requirements. Leave the
+refactored implementation in controller.py and record the changes and actual
+checks in task_log.json. Integration testing will be performed separately.

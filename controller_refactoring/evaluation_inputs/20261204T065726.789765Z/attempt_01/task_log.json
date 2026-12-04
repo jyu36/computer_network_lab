@@ -1,0 +1,60 @@
+{
+  "input_sha256": "94a6c0404204b6385efd38c24f23076b32c74eb5eeafab9d283d9424b7a7fb81",
+  "output_sha256": "f102e093f522d4b43903f95e21eec501cde8771ccf0d671310b161dbb288cde2",
+  "refactorings": [
+    {
+      "description": "Extracted shared MAC-list validation and lowercase frozenset normalization.",
+      "affected_symbols": [
+        "_normalize_blocked",
+        "LearningController.__init__",
+        "RainAPI.policy"
+      ],
+      "reasoning": "Keeps environment and HTTP policy validation consistent without duplicating the regular expression. Retains JSON parsing, exact HTTP object-key validation, exception handling and error messages."
+    },
+    {
+      "description": "Extracted supported-packet parsing and ingress-port observation into a private static helper.",
+      "affected_symbols": [
+        "LearningController._packet_observation",
+        "LearningController.packet_in"
+      ],
+      "reasoning": "Separates untrusted packet validation from learning and forwarding. Preserves validation order, broad parsing exception handling, and the position of validation before the state lock; forwarding, movement invalidation and buffer handling remain unchanged."
+    },
+    {
+      "description": "Centralized synchronization failure response construction.",
+      "affected_symbols": [
+        "_sync_failure",
+        "LearningController.synchronize",
+        "LearningController.replace_policy",
+        "LearningController._wait_sync"
+      ],
+      "reasoning": "Removes repeated status/body construction while retaining failure precedence, response fields, exact error strings, timeout checks, lock scopes and job cleanup."
+    }
+  ],
+  "local_corrections": [],
+  "checks": [
+    {
+      "check": "Before editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "94a6c0404204b6385efd38c24f23076b32c74eb5eeafab9d283d9424b7a7fb81"
+    },
+    {
+      "check": "After editing: ast.parse(source, filename='controller.py', feature_version=(3, 10))",
+      "result": "passed",
+      "output": "Python 3.10 AST syntax accepted. The module was not imported or executed."
+    },
+    {
+      "check": "After editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "f102e093f522d4b43903f95e21eec501cde8771ccf0d671310b161dbb288cde2"
+    },
+    {
+      "check": "Read through the resulting controller source and compared the extracted logic with the supplied source read during this attempt.",
+      "result": "completed",
+      "output": "Reviewed MAC validation, packet rejection conditions and exception boundaries, failure response strings and check ordering. This review does not establish runtime equivalence."
+    }
+  ],
+  "unresolved_issues": [
+    "Ryu loading, OpenFlow message handling, HTTP behavior and synchronization under concurrent network events remain unverified by execution. Only standard-library AST syntax checks and source review were performed; integration validation is left to the researcher."
+  ],
+  "integration_tests": "not_run"
+}

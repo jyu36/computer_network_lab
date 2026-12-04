@@ -1,0 +1,61 @@
+{
+  "input_sha256": "31dacbbd27634122b98d76efbd7c7e7220f9b7c38bcddc8d3b4f45730f323231",
+  "output_sha256": "395b554f8f74b7611d3d9f685812eb66761f35a08c15c42d5cbd902652fa1e6d",
+  "refactorings": [
+    {
+      "description": "Extract shared MAC policy validation and normalization into _parse_blocked.",
+      "affected_symbols": [
+        "_parse_blocked",
+        "RainController.__init__",
+        "RainHTTP.policy"
+      ],
+      "reasoning": "Remove duplicated list, string and MAC-format checks while retaining each caller's validation message, lowercase normalization, deduplication and exception handling."
+    },
+    {
+      "description": "Move the duplicate-key JSON hook from the request handler to a private module helper.",
+      "affected_symbols": [
+        "_unique_object",
+        "RainHTTP.policy"
+      ],
+      "reasoning": "Keep JSON object validation separate from HTTP request orchestration and avoid recreating the hook on every request; nested duplicate-key rejection is retained."
+    },
+    {
+      "description": "Centralize permanent table-zero flow additions in _add_flow.",
+      "affected_symbols": [
+        "RainController._add_flow",
+        "RainController.switch_features",
+        "RainController._apply_policy",
+        "RainController.packet_in"
+      ],
+      "reasoning": "Share instruction and Flow-Mod construction for table-miss, policy-drop and cached-forwarding rules. Retain priorities, matches, cookies, empty drop instructions, zero timeouts and send ordering. Leave strict and non-strict flow deletion explicit."
+    }
+  ],
+  "local_corrections": [],
+  "checks": [
+    {
+      "check": "hashlib.sha256(Path('controller.py').read_bytes()).hexdigest() before editing",
+      "result": "passed",
+      "output": "31dacbbd27634122b98d76efbd7c7e7220f9b7c38bcddc8d3b4f45730f323231"
+    },
+    {
+      "check": "ast.parse(source, filename='controller.py', feature_version=(3, 10))",
+      "result": "passed",
+      "output": "Parsed the saved refactored module without SyntaxError; no Ryu imports or controller execution performed."
+    },
+    {
+      "check": "hashlib.sha256(Path('controller.py').read_bytes()).hexdigest() after editing",
+      "result": "passed",
+      "output": "395b554f8f74b7611d3d9f685812eb66761f35a08c15c42d5cbd902652fa1e6d"
+    },
+    {
+      "check": "Manual review of the supplied code and saved refactoring",
+      "result": "completed",
+      "output": "Reviewed helper call sites, MAC validation, HTTP routes and responses, packet-buffer handling, flow parameters and ordering. Synchronization implementation, lock scopes, movement invalidation and flow deletion were left intact. This review does not establish runtime correctness."
+    }
+  ],
+  "unresolved_issues": [
+    "Ryu loading, OpenFlow interoperability, concurrency and end-to-end network behavior have not been validated; only standard-library syntax checking and code review were performed.",
+    "No specific pre-existing defect was identified during this limited review."
+  ],
+  "integration_tests": "not_run"
+}

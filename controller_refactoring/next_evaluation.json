@@ -1,0 +1,48 @@
+{
+  "purpose": "Evaluate four new proposals plus the previously unevaluated Ryu original; reuse prior reported baseline results for Attempts 01/02/05.",
+  "prior_attempt_baseline_batch": "maintenance_20261203T233102.525767Z",
+  "prior_evidence_source": "User-supplied Ubuntu terminal output; full raw batch remains on Ubuntu.",
+  "timing_note": "Comparing against the earlier batch is a cross-run timing comparison, not a same-batch benchmark.",
+  "controllers": [
+    {
+      "controller": "attempt_01_simplified",
+      "starting_controller": "controller_refactoring/inputs/attempt_01.py",
+      "starting_sha256": "94a6c0404204b6385efd38c24f23076b32c74eb5eeafab9d283d9424b7a7fb81",
+      "controller_path": "controller_refactoring/evaluation_inputs/20261204T065726.789765Z/attempt_01/controller.py",
+      "sha256": "f102e093f522d4b43903f95e21eec501cde8771ccf0d671310b161dbb288cde2",
+      "working_output_path": "controller_refactoring/retries/attempt_01_01/controller.py",
+      "trial_note": "Clean retry after concurrent-file/input mismatch in first attempt; no integration feedback was provided."
+    },
+    {
+      "controller": "attempt_02_simplified",
+      "starting_controller": "controller_refactoring/inputs/attempt_02.py",
+      "starting_sha256": "31dacbbd27634122b98d76efbd7c7e7220f9b7c38bcddc8d3b4f45730f323231",
+      "controller_path": "controller_refactoring/evaluation_inputs/20261204T065726.789765Z/attempt_02/controller.py",
+      "sha256": "395b554f8f74b7611d3d9f685812eb66761f35a08c15c42d5cbd902652fa1e6d",
+      "working_output_path": "controller_refactoring/workspaces/attempt_02/controller.py"
+    },
+    {
+      "controller": "attempt_05_simplified",
+      "starting_controller": "controller_refactoring/inputs/attempt_05.py",
+      "starting_sha256": "9672f387c677987618095767d6f11a2f175afd72726c8342cf1233e2ab1691c7",
+      "controller_path": "controller_refactoring/evaluation_inputs/20261204T065726.789765Z/attempt_05/controller.py",
+      "sha256": "8fd8a3d0d7fa8d75e8f50c388a22bd79b9dcfb2aefacb358c7b88fc24d392659",
+      "working_output_path": "controller_refactoring/workspaces/attempt_05/controller.py"
+    },
+    {
+      "controller": "ryu_reference_original",
+      "starting_controller": "controller_refactoring/inputs/ryu_reference.py",
+      "starting_sha256": "ad84f1e9e861b6ae8c2d26b51b7d60b785d9e31e4966dfe110ed45575cd1b1c5",
+      "controller_path": "controller_refactoring/inputs/ryu_reference.py",
+      "sha256": "ad84f1e9e861b6ae8c2d26b51b7d60b785d9e31e4966dfe110ed45575cd1b1c5"
+    },
+    {
+      "controller": "ryu_reference_simplified",
+      "starting_controller": "controller_refactoring/inputs/ryu_reference.py",
+      "starting_sha256": "ad84f1e9e861b6ae8c2d26b51b7d60b785d9e31e4966dfe110ed45575cd1b1c5",
+      "controller_path": "controller_refactoring/evaluation_inputs/20261204T065726.789765Z/ryu_reference/controller.py",
+      "sha256": "af1a854b79389cd7e2c4ac06f4cd7256ed909b4f335c7072f4038e1fe26ba4ee",
+      "working_output_path": "controller_refactoring/workspaces/ryu_reference/controller.py"
+    }
+  ]
+}

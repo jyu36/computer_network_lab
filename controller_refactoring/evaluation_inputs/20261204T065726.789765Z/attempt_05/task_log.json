@@ -1,0 +1,69 @@
+{
+  "input_sha256": "9672f387c677987618095767d6f11a2f175afd72726c8342cf1233e2ab1691c7",
+  "output_sha256": "8fd8a3d0d7fa8d75e8f50c388a22bd79b9dcfb2aefacb358c7b88fc24d392659",
+  "refactorings": [
+    {
+      "description": "Centralized MAC-list validation and lowercase frozenset normalization in _blocked_addresses.",
+      "affected_symbols": [
+        "_blocked_addresses",
+        "LearningController.__init__",
+        "RainAPI.put_policy"
+      ],
+      "reasoning": "Keeps the environment and HTTP policy paths on one validation implementation while retaining their existing errors, JSON shape checks, and exception handling."
+    },
+    {
+      "description": "Extracted common destination flow-deletion message construction.",
+      "affected_symbols": [
+        "LearningController._delete_destination_flow",
+        "LearningController._invalidate_destination",
+        "LearningController._apply_policy_locked"
+      ],
+      "reasoning": "Shares table, match, cookie-mask, and output-filter setup while leaving forwarding invalidation and strict policy deletion explicit, with their original commands, cookies, and priority arguments."
+    },
+    {
+      "description": "Extracted supported-packet decoding and ingress-port validation into _decode_packet.",
+      "affected_symbols": [
+        "LearningController._decode_packet",
+        "LearningController.packet_in"
+      ],
+      "reasoning": "Separates the untrusted-input boundary from locked learning and forwarding logic. Retains the same validation order, early exits, exception boundary, lock scope, and buffered forwarding branches."
+    },
+    {
+      "description": "Centralized synchronization failure response construction.",
+      "affected_symbols": [
+        "_sync_failure",
+        "LearningController._wait_sync",
+        "LearningController.synchronize",
+        "LearningController.replace_policy"
+      ],
+      "reasoning": "Removes repeated 503 response dictionaries without changing error strings, response field order, failure precedence, waiting behavior, or synchronization state transitions."
+    }
+  ],
+  "local_corrections": [],
+  "checks": [
+    {
+      "check": "Before editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "9672f387c677987618095767d6f11a2f175afd72726c8342cf1233e2ab1691c7"
+    },
+    {
+      "check": "After editing: ast.parse(source.decode('utf-8'), filename='controller.py', feature_version=(3, 10))",
+      "result": "passed",
+      "output": "Parsed successfully with Python 3.10 syntax rules. This does not establish Ryu loading or network correctness."
+    },
+    {
+      "check": "After editing: hashlib.sha256(Path('controller.py').read_bytes()).hexdigest()",
+      "result": "passed",
+      "output": "8fd8a3d0d7fa8d75e8f50c388a22bd79b9dcfb2aefacb358c7b88fc24d392659"
+    },
+    {
+      "check": "Manual review of the supplied source and complete refactored source",
+      "result": "completed",
+      "output": "Reviewed validation, flow-deletion arguments, packet filtering and buffer handling, lock boundaries, HTTP routes and response shapes, and synchronization error paths. No runtime behavior was exercised."
+    }
+  ],
+  "unresolved_issues": [
+    "Behavior preservation has not been verified by Ryu loading, HTTP execution, switch/network integration, or concurrency testing; integration testing is reserved for the researcher."
+  ],
+  "integration_tests": "not_run"
+}
