@@ -586,7 +586,7 @@ class NetworkTestEnvironment(PacketObserver):
         ), "Policy response must acknowledge BarrierReply"
         self.expected_blocked_hosts = set(blocked_host_names)
 
-    def relocate_host_port(self, moved_host_name):
+    def relocate_host_port(self, moved_host_name, check_rules=True):
         """Move a host to an unused port on its switch and verify relearning."""
         switch, old_port = self.configuration.attachments[moved_host_name]
         new_port = self.configuration.unused_port(switch)
@@ -617,6 +617,8 @@ class NetworkTestEnvironment(PacketObserver):
             ) from error
         self.wait_for_controller_updates()
         self.save_network_snapshot("after_move")
+        if not check_rules:
+            return  # The snapshot verifier, rather than this string check, judges forwarding.
         dump = run_command(["ovs-ofctl", "-O", "OpenFlow13", "dump-flows", switch])
         stale = [
             entry

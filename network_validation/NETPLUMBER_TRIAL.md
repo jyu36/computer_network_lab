@@ -4,7 +4,7 @@ The controllers are unchanged. This trial adds a snapshot exporter to the existi
 
 ## Status
 
-The user demonstrated that the Ubuntu engine passes 107 built-in checks, the supplied loop example, and a small block/unblock example after two documented local fixes (C++17 build flag and array-word-width padding mask). Local Mac checks validate the translator and capture integration only. The seven real-engine adapter controls and actual Mininet integration are **not yet validated**. Their results must not be inferred from the earlier engine demonstrations.
+The user demonstrated that the Ubuntu engine passes 107 built-in checks, the supplied loop example, and a small block/unblock example after two documented local fixes (C++17 build flag and array-word-width padding mask). The user then ran all seven actual-engine adapter controls and original Attempt 01 on a three-host Mininet network: six block/unblock snapshots, 36 endpoint checks, all PASS. This validates that initial trial, not the full scenario collection. The new scenario-runner integration has local tests; its Ubuntu results are **not yet validated**.
 
 ## Recommended GitHub workflow and first real controller run
 
@@ -13,14 +13,33 @@ On Ubuntu, update the existing project checkout, then run the starter:
 ```bash
 cd ~/sdn-project/computer_network_lab
 git pull --ff-only
-bash network_validation/run_netplumber_trial.sh
+bash network_validation/run_netplumber_scenarios.sh
 ```
 
-The starter first runs 18 checks (11 local translation/capture checks and seven actual-engine controls). All must pass with zero skips. It then starts Attempt 01 and a three-host Mininet network, generates learning traffic without packet-delivery assertions, captures six block/unblock states, stops the controller/network, and runs NetPlumber offline. Controller verdicts come from the verifier. API/launch/synchronization errors still abort state creation.
+This runs the existing nine development cases plus the six history cases, using original Attempt 01 and the three-host configuration. Each case starts a fresh controller/network; actions inside a case retain state. The script first runs the adapter/scenario checks, including seven actual-engine controls. All must pass with zero skips.
+
+The runner's `--oracle netplumber` mode executes the existing policy/movement/runtime scenario functions and original history JSON. It captures after learning, caching traffic, policy replacement, host movement, invalid request rejection and observations. Observations still send the original scenario traffic to exercise reactive behavior, but packet captures/counts and the old concrete table interpreter do not supply forwarding verdicts. Each selected snapshot is checked across all directed endpoint MAC pairs by the external engine, and its report is linked into the existing per-case `result.json` and summary.
+
+The complete run preserves API status/rejection assertions, synchronization acknowledgments and learning-readiness checks. These are separately identified in the report and are not described as data-plane proofs. For base cases, cached counter increments, actual ARP/ICMP replies, and controller Packet-Out flooding are explicitly unverified; the case cannot receive a complete PASS while these required properties remain unverified. Supported reachability checks still appear in its report.
+
+Use `bash network_validation/run_netplumber_trial.sh` only for the smaller original six-checkpoint smoke experiment. That script does not run the fifteen existing cases.
 
 The six selected states are allowed, blocked with cached rules, unblocked before new learning, unblocked after learning, reblocked, and cleared after learning. Initial/final lifecycle snapshots remain as evidence but are not included in the selected verification set. The unblocked-before-learning state may legitimately be inconclusive because the controller has to rebuild a cached path.
 
-Results use a new directory per run under `~/verifier-trial/controller-run.*`; the exact path is printed and saved in `~/verifier-trial/last-controller-run.txt`. The default controller is `controller_refactoring/inputs/attempt_01.py`. A different feature-complete controller can be passed as the script's first argument. Do not expand to the full eight-controller study until the controls and first integration are understood.
+Full scenario results use a new directory per run under `~/verifier-trial/scenarios.*`; the exact path is printed and saved in `~/verifier-trial/last-scenario-run.txt`. The default controller is `controller_refactoring/inputs/attempt_01.py`. A different feature-complete controller can be passed as the script's first argument, and another existing configuration as its second argument. Each case has `netplumber-verification/report.json`, raw paths, a console log and summarized verdicts. Do not expand to the full eight-controller study until the controls and first integration are understood.
+
+For one specific existing history, use the normal runner directly:
+
+```bash
+sudo /usr/bin/python3 network_validation/run_network_tests.py \
+  --controller controller_refactoring/inputs/attempt_01.py \
+  --ryu-manager "$HOME/sdn-project/.venv/bin/ryu-manager" \
+  --oracle netplumber --fave-root "$HOME/verifier-trial/fave-project" \
+  --include-history-cases --case-id history_policy_replacement \
+  --configuration single_switch_3_hosts --verbose
+```
+
+An immediate policy/movement snapshot can have unresolved allowed paths because cached rules are absent. Such snapshots remain INCONCLUSIVE even if a later observation populates those paths. Nothing silently warms all endpoints before capturing a policy update: doing so could hide stale-rule bugs or change the original history. Case FAIL takes precedence over inconclusiveness when a definite violation exists; engine errors remain ERROR.
 
 If you previously applied the transfer patch, Git may refuse to pull over those local files. Preserve that work and inspect the message rather than resetting or forcing the update. The external FaVe checkout, its compiler compatibility change and engine bug fix are separate from this project checkout and must remain in place.
 
@@ -47,7 +66,7 @@ NETPLUMBER_FAVE_ROOT="$HOME/verifier-trial/fave-project" \
   -p test_netplumber_adapter.py -v
 ```
 
-Expected for the adapter-only command above: 15 tests, zero failures, **zero skips**. Eight are translator checks; seven run the actual engine. The starter also includes three capture-sequence checks, for 18 total. A negative control's PASS means the adapter correctly reported a deliberately faulty snapshot as FAIL. Controls cover cached forwarding, correct blocking, wrong block priority, wrong receiver, stale movement output, controller-bound inconclusiveness, and a path across two switches. Do not proceed if any fails or skips.
+Expected for the adapter-only command above: 15 tests, zero failures, **zero skips**. Eight are translator checks; seven run the actual engine. The scripts also include capture and scenario integration checks. A negative control's PASS means the adapter correctly reported a deliberately faulty snapshot as FAIL. Controls cover cached forwarding, correct blocking, wrong block priority, wrong receiver, stale movement output, controller-bound inconclusiveness, and a path across two switches. Do not proceed if any fails or skips.
 
 ## Optional: capture states during the existing packet-test harness
 

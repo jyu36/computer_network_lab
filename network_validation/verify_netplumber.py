@@ -19,7 +19,7 @@ def file_hash(path):
 
 def engine_provenance(root):
     def git(*args):
-        result = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+        result = subprocess.run(["git", "-c", "safe.directory=" + str(root), "-C", str(root), *args], capture_output=True,
                                 text=True, timeout=10)
         return result.stdout if result.returncode == 0 else None
     binary = root / "net_plumber/build/net_plumber"

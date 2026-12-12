@@ -33,6 +33,9 @@ def save_results(directory, results):
                 "scenario_seconds",
                 "cleanup_seconds",
                 "forwarding_table_checks",
+                "oracle",
+                "netplumber_counts",
+                "verification_seconds",
                 "error",
             ],
             extrasaction="ignore",
@@ -81,6 +84,12 @@ def format_summary(results):
                     table_counts[status] for status in ("PASS", "FAIL", "INCONCLUSIVE")
                 )
             )
+        verifier_counts = Counter()
+        for row in rows:
+            verifier_counts.update(row.get("netplumber_counts", {}))
+        if verifier_counts:
+            lines.append("  NetPlumber endpoint checks: %d pass, %d fail, %d inconclusive" %
+                         tuple(verifier_counts[s] for s in ("PASS", "FAIL", "INCONCLUSIVE")))
     if any(
         row.get("forwarding_table_checks", {}).get("INCONCLUSIVE") for row in results
     ):

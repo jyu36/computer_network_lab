@@ -21,6 +21,7 @@ from Helpers.environment import (
 from Helpers.environment import validate_test_environment
 from Helpers.topology import load_configurations
 from Helpers.results import save_results, format_summary, BehaviorFailure
+from Helpers.netplumber_environment import NetPlumberEnvironment, verify_case
 
 
 def main():
@@ -28,6 +29,11 @@ def main():
     # Read the controller path, test stage, and evidence settings from the command.
     argument_parser = argparse.ArgumentParser(description=__doc__)
     argument_parser.add_argument("--stage", choices=REQUIREMENT_STAGES, default=None)
+    argument_parser.add_argument("--oracle", choices=["packets", "netplumber"], default="packets")
+    argument_parser.add_argument("--fave-root", type=Path,
+                                 help="External built FaVe/NetPlumber checkout for --oracle netplumber")
+    argument_parser.add_argument("--include-history-cases", action="store_true",
+                                 help="Also run the six existing policy/movement history cases")
     argument_parser.add_argument(
         "--controller",
         dest="controller_path",
@@ -118,6 +124,15 @@ def main():
         "--pair-seed", type=int, default=0, help="Reproduce the selected host pairs"
     )
     options = argument_parser.parse_args()
+    if options.oracle == "netplumber":
+        if options.stock_controller_mode:
+            argument_parser.error("NetPlumber mode currently requires the feature-controller API")
+        if not options.plan and not options.list_cases and (
+            not options.fave_root or not (options.fave_root / "net_plumber/build/net_plumber").is_file()
+        ):
+            argument_parser.error("Provide --fave-root pointing to a built NetPlumber checkout")
+    if options.fave_root:
+        options.fave_root = str(options.fave_root.resolve())
     if options.max_host_pairs is None:
         options.max_host_pairs = 6 if options.quick else 0
     if options.max_host_pairs < 0:
@@ -149,6 +164,10 @@ def main():
         )
     # Select cumulative-stage cases; --case can narrow this to one named case.
     test_cases = load_test_cases(options.case_file_path, options.stage)
+    if options.include_history_cases:
+        test_cases += load_test_cases(VALIDATION_DIRECTORY / "history_sequences/current_capabilities.json", options.stage)
+        if len({case["id"] for case in test_cases}) != len(test_cases):
+            argument_parser.error("Duplicate case IDs across the selected case files")
     if options.test_case_id:
         test_cases = [
             test_case
@@ -257,7 +276,8 @@ def main():
             )
             case_evidence_directory.mkdir(parents=True)
             options.network_configuration = copy.deepcopy(configuration)
-            test_environment = NetworkTestEnvironment(
+            environment_class = NetPlumberEnvironment if options.oracle == "netplumber" else NetworkTestEnvironment
+            test_environment = environment_class(
                 options, test_case, case_evidence_directory
             )
             test_result = {
@@ -268,6 +288,7 @@ def main():
                 "profile": "sampled" if options.max_host_pairs else "full",
                 "max_host_pairs": options.max_host_pairs,
                 "pair_seed": options.pair_seed,
+                "oracle": options.oracle,
             }
             if cleanup_failed:
                 test_result.update(
@@ -321,6 +342,14 @@ def main():
                 test_result["cleanup_seconds"] = round(
                     time.monotonic() - cleanup_started, 3
                 )
+            if options.oracle == "netplumber":
+                verification_started = time.monotonic()
+                try:
+                    verify_case(test_environment, test_result)
+                except Exception as error:
+                    test_result.update(status="ERROR", verification_error=repr(error),
+                                       error="NetPlumber verification failed; inspect case evidence")
+                test_result["verification_seconds"] = round(time.monotonic() - verification_started, 3)
             test_result["duration_seconds"] = round(time.monotonic() - case_started, 3)
             table_statuses = [
                 event["forwarding_table_check"]["status"]
@@ -352,7 +381,7 @@ def main():
     print("Evidence:", evidence_directory)
     return (
         2
-        if any(row["status"] in {"ERROR", "NOT_RUN"} for row in case_results)
+        if any(row["status"] in {"ERROR", "NOT_RUN", "INCONCLUSIVE"} for row in case_results)
         else (0 if all(row["status"] == "PASS" for row in case_results) else 1)
     )
 
