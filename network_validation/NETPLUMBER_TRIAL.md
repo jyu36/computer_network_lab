@@ -1,0 +1,100 @@
+# NetPlumber snapshot adapter trial
+
+The controllers are unchanged. This trial adds a snapshot exporter to the existing harness, a restricted translator, an offline NetPlumber runner, and negative controls. It uses the external FaVe checkout built on Ubuntu; it does not vendor or replace the verifier.
+
+## Status
+
+The user demonstrated that the Ubuntu engine passes 107 built-in checks, the supplied loop example, and a small block/unblock example after two documented local fixes (C++17 build flag and array-word-width padding mask). Local Mac checks validate the translator and capture integration only. The seven real-engine adapter controls and actual Mininet integration are **not yet validated**. Their results must not be inferred from the earlier engine demonstrations.
+
+## Recommended GitHub workflow and first real controller run
+
+On Ubuntu, update the existing project checkout, then run the starter:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+git pull --ff-only
+bash network_validation/run_netplumber_trial.sh
+```
+
+The starter first runs 18 checks (11 local translation/capture checks and seven actual-engine controls). All must pass with zero skips. It then starts Attempt 01 and a three-host Mininet network, generates learning traffic without packet-delivery assertions, captures six block/unblock states, stops the controller/network, and runs NetPlumber offline. Controller verdicts come from the verifier. API/launch/synchronization errors still abort state creation.
+
+The six selected states are allowed, blocked with cached rules, unblocked before new learning, unblocked after learning, reblocked, and cleared after learning. Initial/final lifecycle snapshots remain as evidence but are not included in the selected verification set. The unblocked-before-learning state may legitimately be inconclusive because the controller has to rebuild a cached path.
+
+Results use a new directory per run under `~/verifier-trial/controller-run.*`; the exact path is printed and saved in `~/verifier-trial/last-controller-run.txt`. The default controller is `controller_refactoring/inputs/attempt_01.py`. A different feature-complete controller can be passed as the script's first argument. Do not expand to the full eight-controller study until the controls and first integration are understood.
+
+If you previously applied the transfer patch, Git may refuse to pull over those local files. Preserve that work and inspect the message rather than resetting or forcing the update. The external FaVe checkout, its compiler compatibility change and engine bug fix are separate from this project checkout and must remain in place.
+
+## Alternative: install the reviewable patch
+
+Transfer `updates/netplumber_adapter_trial.patch` from the Mac to `/home/jyu164/netplumber_adapter_trial.patch` on Ubuntu using the same SSH host you normally use. In the Ubuntu project checkout:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+git apply --check ~/netplumber_adapter_trial.patch
+git apply ~/netplumber_adapter_trial.patch
+```
+
+Run the second command only if the check succeeds. A failed check means the Ubuntu source differs; keep the local files and inspect the error rather than forcing the patch. The patch also creates new files; it must not be applied twice.
+
+## First run: translator and real-engine controls
+
+Use the system Python, not the Ryu virtual environment:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+NETPLUMBER_FAVE_ROOT="$HOME/verifier-trial/fave-project" \
+  /usr/bin/python3 -m unittest discover -s network_validation \
+  -p test_netplumber_adapter.py -v
+```
+
+Expected for the adapter-only command above: 15 tests, zero failures, **zero skips**. Eight are translator checks; seven run the actual engine. The starter also includes three capture-sequence checks, for 18 total. A negative control's PASS means the adapter correctly reported a deliberately faulty snapshot as FAIL. Controls cover cached forwarding, correct blocking, wrong block priority, wrong receiver, stale movement output, controller-bound inconclusiveness, and a path across two switches. Do not proceed if any fails or skips.
+
+## Optional: capture states during the existing packet-test harness
+
+Start with one controller and one network, not another complete maintenance batch:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+sudo /usr/bin/python3 network_validation/run_network_tests.py \
+  --controller controller_refactoring/inputs/attempt_01.py \
+  --ryu-manager "$HOME/sdn-project/.venv/bin/ryu-manager" \
+  --case-id runtime_block_and_unblock_cached_destination \
+  --configuration single_switch_3_hosts \
+  --results-directory "$HOME/verifier-trial/controller-captures" \
+  --verbose
+```
+
+This optional command retains the original packet tests as well as exporting snapshots. Use the starter above when the controller verdict should come only from NetPlumber. Both paths write `*.netplumber.json` bundles containing raw flow/port dumps, current host attachments, intended blocked hosts from the independent expectation, and controller source hash. Host movement exports updated ports, not the initial topology.
+
+## Analyze captured states without rerunning Mininet
+
+This requires no sudo:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+/usr/bin/python3 network_validation/verify_netplumber.py \
+  --results-root "$HOME/verifier-trial/controller-captures" \
+  --fave-root "$HOME/verifier-trial/fave-project" \
+  --output "$HOME/verifier-trial/attempt01-netplumber-01"
+```
+
+The output directory must be new. Each snapshot produces a translation manifest and raw symbolic path dumps for every ordered endpoint pair, plus a combined `report.json`. Report provenance includes the external verifier commit, tracked patch, and executable SHA-256. The runner owns its temporary localhost engine process and closes it after the analysis.
+
+- PASS: no unresolved modeled branch, delivery agrees with intended policy, and no other host receives that packet class.
+- FAIL: a definite delivery violates isolation, reaches a wrong host, or a fully resolved state disagrees with required delivery.
+- INCONCLUSIVE: packets reach the controller or an action the adapter cannot interpret. It is not a passing isolation result. A definite forbidden delivery remains FAIL even if another branch is unresolved.
+- ERROR: unsupported matches/pipeline/timers, ambiguous equal-priority overlaps, missing port evidence, or engine/translation problems. It is not a controller correctness finding.
+
+Exit codes are 0 for resolved passing results, 1 for failures, and 2 if any error/inconclusive snapshot exists. Inspect `report.json` for all findings: an inconclusive snapshot does not hide failures elsewhere. A `--plan` run translates only and never claims verification.
+
+Initial learning snapshots and other uncached paths may be inconclusive. Do not fabricate forwarding edges from the controller's learned-host API to make these pass. Existing packet tests cover actual controller decisions. Once the first captured snapshots are understood, repeat for the other controllers and histories.
+
+## Exact supported scope
+
+- Table 0, exact source/destination MAC and ingress-port matches, and ordinary physical output/drop.
+- A 96-bit symbolic header stores the two 48-bit MACs. Each query fixes the source/destination endpoint MACs; packet fields not matched by these tables remain unconstrained. This is not a test of arbitrary spoofed MACs, broadcast/multicast destinations, malformed packets, or controller code.
+- Separate engine tables per physical ingress prevent an ingress-specific rule from changing another ingress's precedence. OVS priorities are sorted descending and translated into ascending engine rule indices. Physical output back to its input port is suppressed; explicit IN_PORT actions remain unresolved in this initial version.
+- CONTROLLER, FLOOD, ALL, LOCAL, action lists, and other unsupported actions lead to a separate unknown sink, not a drop. Unsupported match fields reject the snapshot because their overlap cannot safely be guessed.
+- Cookie-filtered deletions need not be reimplemented: each captured state is independently rebuilt from the actual OVS rule dump. This is not a live update-stream verifier.
+- Checks reachability/isolation, not a standalone proof of loop freedom or equivalence of Python programs. Multiple switches and partitions in the existing forest configurations are supported; untested topologies are not generated automatically.
+- Captures follow the harness's synchronization boundaries. Multiple switches are read sequentially, not atomically; interpret them as a fixed-state model only while the experiment is quiescent. No claims cover intermediate update states or packet timing.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Network lifecycle, controller API, host learning and switch rule inspection."""
 import json
+import hashlib
 import os
 import platform
 import re
@@ -12,6 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from .topology import host_mac_address
+from .netplumber_snapshot import make_snapshot
 from .host_pairs import select_host_pairs
 from cases import SCENARIOS
 from .results import BehaviorFailure
@@ -131,6 +133,15 @@ class NetworkTestEnvironment(PacketObserver):
             (directory / (switch + ".flows.txt")).write_text(dumps[switch])
             (directory / (switch + ".ports.txt")).write_text(port_dump)
             ports[switch] = parse_port_dump(port_dump)
+        (directory / "snapshot.netplumber.json").write_text(json.dumps(
+            make_snapshot(
+                self.configuration, dumps,
+                {switch: (directory / (switch + ".ports.txt")).read_text()
+                 for switch in self.configuration.switch_names},
+                self.expected_blocked_hosts,
+                dict(self.verifier_snapshot_metadata(), trigger_pair=[source, destination]),
+            ), indent=2,
+        ))
         analysis = analyze_forwarding(
             self.configuration, dumps, source, destination, ports
         )
@@ -343,13 +354,22 @@ class NetworkTestEnvironment(PacketObserver):
         self.wait_for_controller_updates()
         self.save_network_snapshot("initial")
 
+    def verifier_snapshot_metadata(self):
+        """Identify the controller and checkpoint without trusting controller policy state."""
+        metadata = {"checkpoint": self.checkpoint, "case_id": self.test_case.get("id")}
+        controller = getattr(self.options, "controller_path", None)
+        if controller:
+            metadata["controller_path"] = str(controller)
+            metadata["controller_sha256"] = hashlib.sha256(Path(controller).read_bytes()).hexdigest()
+        return metadata
+
     def save_network_snapshot(self, snapshot_label):
         """Save labeled switch flow/port dumps and controller status when available."""
         # Save switch evidence even if the controller API has stopped responding.
         for switch in self.configuration.switch_names:
             for snapshot_kind, command_arguments in [
-                ("flows", ["ovs-ofctl", "-O", "OpenFlow13", "dump-flows", switch]),
-                ("ports", ["ovs-ofctl", "-O", "OpenFlow13", "show", switch]),
+                ("flows", ["ovs-ofctl", "-O", "OpenFlow13", "--no-names", "dump-flows", switch]),
+                ("ports", ["ovs-ofctl", "-O", "OpenFlow13", "--no-names", "dump-ports-desc", switch]),
             ]:
                 try:
                     snapshot_text = run_command(command_arguments, check=False)
@@ -359,6 +379,17 @@ class NetworkTestEnvironment(PacketObserver):
                     self.evidence_directory
                     / (snapshot_label + "." + switch + "." + snapshot_kind + ".txt")
                 ).write_text(snapshot_text)
+        (self.evidence_directory / (snapshot_label + ".netplumber.json")).write_text(
+            json.dumps(make_snapshot(
+                self.configuration,
+                {sw: (self.evidence_directory / (snapshot_label + "." + sw + ".flows.txt")).read_text()
+                 for sw in self.configuration.switch_names},
+                {sw: (self.evidence_directory / (snapshot_label + "." + sw + ".ports.txt")).read_text()
+                 for sw in self.configuration.switch_names},
+                self.expected_blocked_hosts,
+                dict(self.verifier_snapshot_metadata(), snapshot_label=snapshot_label),
+            ), indent=2)
+        )
         if self.options.stock_controller_mode:
             return
         try:
