@@ -41,6 +41,15 @@ sudo /usr/bin/python3 network_validation/run_network_tests.py \
 
 An immediate policy/movement snapshot can have unresolved allowed paths because cached rules are absent. Such snapshots remain INCONCLUSIVE even if a later observation populates those paths. Nothing silently warms all endpoints before capturing a policy update: doing so could hide stale-rule bugs or change the original history. Case FAIL takes precedence over inconclusiveness when a definite violation exists; engine errors remain ERROR.
 
+### Diagnose inconclusive or interrupted runs without rerunning
+
+```bash
+/usr/bin/python3 network_validation/summarize_netplumber_run.py \
+  "$HOME/verifier-trial/scenarios.YOUR_RUN"
+```
+
+This reads existing results only. It separates required-isolation checks from required-delivery checks, groups inconclusiveness by scenario action, shows the final snapshot separately, and identifies started cases without result files. A PASS for the final snapshot does not overwrite an earlier unresolved state. An interrupted run does not establish outcomes for uncompleted histories. The scenario shell script prints this breakdown automatically for new runs.
+
 If you previously applied the transfer patch, Git may refuse to pull over those local files. Preserve that work and inspect the message rather than resetting or forcing the update. The external FaVe checkout, its compiler compatibility change and engine bug fix are separate from this project checkout and must remain in place.
 
 ## Alternative: install the reviewable patch

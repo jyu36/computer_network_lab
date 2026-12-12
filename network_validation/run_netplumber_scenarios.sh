@@ -25,5 +25,6 @@ sudo /usr/bin/python3 network_validation/run_network_tests.py \
     --results-directory "$trial_directory" --verbose || trial_code=$?
 echo "Experiment exit code: $trial_code"
 echo "Evidence and per-case verifier reports: $trial_directory"
+/usr/bin/python3 network_validation/summarize_netplumber_run.py "$trial_directory" || true
 echo "INCONCLUSIVE is not PASS. API checks remain separate from snapshot reachability."
 exit "$trial_code"
