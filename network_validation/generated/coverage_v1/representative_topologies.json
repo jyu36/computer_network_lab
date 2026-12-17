@@ -1,0 +1,78 @@
+[
+  {
+    "host_count": 3,
+    "name": "single_switch_3_hosts"
+  },
+  {
+    "host_count": 4,
+    "host_ports": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "host_switches": [
+      "s1",
+      "s2",
+      "s1",
+      "s2"
+    ],
+    "name": "two_switches_4_hosts",
+    "switch_links": [
+      [
+        "s1",
+        3,
+        "s2",
+        3
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2"
+    ]
+  },
+  {
+    "host_count": 6,
+    "host_ports": [
+      1,
+      3,
+      6,
+      2,
+      4,
+      7
+    ],
+    "host_switches": [
+      "s2",
+      "s2",
+      "s2",
+      "s3",
+      "s3",
+      "s3"
+    ],
+    "name": "branching_tree_3_switches_6_hosts",
+    "roles": {
+      "destination": "h4",
+      "other": "h6",
+      "source": "h1"
+    },
+    "switch_links": [
+      [
+        "s1",
+        2,
+        "s2",
+        8
+      ],
+      [
+        "s1",
+        5,
+        "s3",
+        9
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3"
+    ]
+  }
+]

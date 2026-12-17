@@ -1,0 +1,271 @@
+[
+  {
+    "host_count": 4,
+    "host_ports": [
+      52,
+      15,
+      26,
+      30
+    ],
+    "host_switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s3"
+    ],
+    "name": "generated_chain_3_switches_4_hosts",
+    "roles": {
+      "destination": "h1",
+      "other": "h3",
+      "source": "h4"
+    },
+    "switch_links": [
+      [
+        "s1",
+        59,
+        "s2",
+        48
+      ],
+      [
+        "s2",
+        14,
+        "s3",
+        29
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3"
+    ]
+  },
+  {
+    "host_count": 6,
+    "host_ports": [
+      42,
+      10,
+      16,
+      2,
+      11,
+      37
+    ],
+    "host_switches": [
+      "s1",
+      "s2",
+      "s2",
+      "s3",
+      "s4",
+      "s4"
+    ],
+    "name": "generated_star_4_switches_6_hosts",
+    "roles": {
+      "destination": "h4",
+      "other": "h3",
+      "source": "h6"
+    },
+    "switch_links": [
+      [
+        "s1",
+        17,
+        "s2",
+        19
+      ],
+      [
+        "s1",
+        15,
+        "s3",
+        47
+      ],
+      [
+        "s1",
+        33,
+        "s4",
+        6
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ]
+  },
+  {
+    "host_count": 8,
+    "host_ports": [
+      50,
+      7,
+      31,
+      19,
+      20,
+      34,
+      27,
+      30
+    ],
+    "host_switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s4",
+      "s5",
+      "s5",
+      "s5"
+    ],
+    "name": "generated_broom_5_switches_8_hosts",
+    "roles": {
+      "destination": "h1",
+      "other": "h3",
+      "source": "h8"
+    },
+    "switch_links": [
+      [
+        "s1",
+        41,
+        "s2",
+        14
+      ],
+      [
+        "s2",
+        35,
+        "s3",
+        29
+      ],
+      [
+        "s3",
+        50,
+        "s4",
+        50
+      ],
+      [
+        "s3",
+        13,
+        "s5",
+        42
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ]
+  },
+  {
+    "host_count": 7,
+    "host_ports": [
+      10,
+      48,
+      56,
+      48,
+      15,
+      29,
+      19
+    ],
+    "host_switches": [
+      "s1",
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5",
+      "s5"
+    ],
+    "name": "generated_asymmetric_5_switches_7_hosts",
+    "roles": {
+      "destination": "h4",
+      "other": "h6",
+      "source": "h7"
+    },
+    "switch_links": [
+      [
+        "s1",
+        17,
+        "s2",
+        19
+      ],
+      [
+        "s2",
+        22,
+        "s3",
+        5
+      ],
+      [
+        "s2",
+        13,
+        "s4",
+        9
+      ],
+      [
+        "s4",
+        21,
+        "s5",
+        58
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ]
+  },
+  {
+    "host_count": 8,
+    "host_ports": [
+      41,
+      26,
+      18,
+      17,
+      39,
+      53,
+      10,
+      50
+    ],
+    "host_switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s4",
+      "s4",
+      "s4",
+      "s5"
+    ],
+    "name": "generated_chain_and_island_5_switches_8_hosts",
+    "roles": {
+      "destination": "h1",
+      "other": "h4",
+      "source": "h7"
+    },
+    "switch_links": [
+      [
+        "s1",
+        47,
+        "s2",
+        35
+      ],
+      [
+        "s2",
+        42,
+        "s3",
+        28
+      ],
+      [
+        "s3",
+        54,
+        "s4",
+        19
+      ]
+    ],
+    "switches": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ]
+  }
+]

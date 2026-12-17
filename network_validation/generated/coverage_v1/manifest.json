@@ -1,0 +1,593 @@
+{
+  "audit": {
+    "action_categories": [
+      "block_B",
+      "block_C",
+      "block_BC",
+      "block_ABC",
+      "clear",
+      "repeat",
+      "move_A",
+      "move_B",
+      "move_C",
+      "invalid"
+    ],
+    "covered_ordered_action_pairs": 100,
+    "distinct_invalid_request_bodies": 7,
+    "explicit_role_pair_observations_per_topology": 960,
+    "invalid_update_blocked_actor_counts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "movement_contexts": {
+      "move_A_allowed": 10,
+      "move_A_blocked": 2,
+      "move_B_allowed": 9,
+      "move_B_blocked": 4,
+      "move_C_allowed": 7,
+      "move_C_blocked": 4
+    },
+    "ordered_action_pairs": [
+      [
+        "block_ABC",
+        "block_ABC"
+      ],
+      [
+        "block_ABC",
+        "block_B"
+      ],
+      [
+        "block_ABC",
+        "block_BC"
+      ],
+      [
+        "block_ABC",
+        "block_C"
+      ],
+      [
+        "block_ABC",
+        "clear"
+      ],
+      [
+        "block_ABC",
+        "invalid"
+      ],
+      [
+        "block_ABC",
+        "move_A"
+      ],
+      [
+        "block_ABC",
+        "move_B"
+      ],
+      [
+        "block_ABC",
+        "move_C"
+      ],
+      [
+        "block_ABC",
+        "repeat"
+      ],
+      [
+        "block_B",
+        "block_ABC"
+      ],
+      [
+        "block_B",
+        "block_B"
+      ],
+      [
+        "block_B",
+        "block_BC"
+      ],
+      [
+        "block_B",
+        "block_C"
+      ],
+      [
+        "block_B",
+        "clear"
+      ],
+      [
+        "block_B",
+        "invalid"
+      ],
+      [
+        "block_B",
+        "move_A"
+      ],
+      [
+        "block_B",
+        "move_B"
+      ],
+      [
+        "block_B",
+        "move_C"
+      ],
+      [
+        "block_B",
+        "repeat"
+      ],
+      [
+        "block_BC",
+        "block_ABC"
+      ],
+      [
+        "block_BC",
+        "block_B"
+      ],
+      [
+        "block_BC",
+        "block_BC"
+      ],
+      [
+        "block_BC",
+        "block_C"
+      ],
+      [
+        "block_BC",
+        "clear"
+      ],
+      [
+        "block_BC",
+        "invalid"
+      ],
+      [
+        "block_BC",
+        "move_A"
+      ],
+      [
+        "block_BC",
+        "move_B"
+      ],
+      [
+        "block_BC",
+        "move_C"
+      ],
+      [
+        "block_BC",
+        "repeat"
+      ],
+      [
+        "block_C",
+        "block_ABC"
+      ],
+      [
+        "block_C",
+        "block_B"
+      ],
+      [
+        "block_C",
+        "block_BC"
+      ],
+      [
+        "block_C",
+        "block_C"
+      ],
+      [
+        "block_C",
+        "clear"
+      ],
+      [
+        "block_C",
+        "invalid"
+      ],
+      [
+        "block_C",
+        "move_A"
+      ],
+      [
+        "block_C",
+        "move_B"
+      ],
+      [
+        "block_C",
+        "move_C"
+      ],
+      [
+        "block_C",
+        "repeat"
+      ],
+      [
+        "clear",
+        "block_ABC"
+      ],
+      [
+        "clear",
+        "block_B"
+      ],
+      [
+        "clear",
+        "block_BC"
+      ],
+      [
+        "clear",
+        "block_C"
+      ],
+      [
+        "clear",
+        "clear"
+      ],
+      [
+        "clear",
+        "invalid"
+      ],
+      [
+        "clear",
+        "move_A"
+      ],
+      [
+        "clear",
+        "move_B"
+      ],
+      [
+        "clear",
+        "move_C"
+      ],
+      [
+        "clear",
+        "repeat"
+      ],
+      [
+        "invalid",
+        "block_ABC"
+      ],
+      [
+        "invalid",
+        "block_B"
+      ],
+      [
+        "invalid",
+        "block_BC"
+      ],
+      [
+        "invalid",
+        "block_C"
+      ],
+      [
+        "invalid",
+        "clear"
+      ],
+      [
+        "invalid",
+        "invalid"
+      ],
+      [
+        "invalid",
+        "move_A"
+      ],
+      [
+        "invalid",
+        "move_B"
+      ],
+      [
+        "invalid",
+        "move_C"
+      ],
+      [
+        "invalid",
+        "repeat"
+      ],
+      [
+        "move_A",
+        "block_ABC"
+      ],
+      [
+        "move_A",
+        "block_B"
+      ],
+      [
+        "move_A",
+        "block_BC"
+      ],
+      [
+        "move_A",
+        "block_C"
+      ],
+      [
+        "move_A",
+        "clear"
+      ],
+      [
+        "move_A",
+        "invalid"
+      ],
+      [
+        "move_A",
+        "move_A"
+      ],
+      [
+        "move_A",
+        "move_B"
+      ],
+      [
+        "move_A",
+        "move_C"
+      ],
+      [
+        "move_A",
+        "repeat"
+      ],
+      [
+        "move_B",
+        "block_ABC"
+      ],
+      [
+        "move_B",
+        "block_B"
+      ],
+      [
+        "move_B",
+        "block_BC"
+      ],
+      [
+        "move_B",
+        "block_C"
+      ],
+      [
+        "move_B",
+        "clear"
+      ],
+      [
+        "move_B",
+        "invalid"
+      ],
+      [
+        "move_B",
+        "move_A"
+      ],
+      [
+        "move_B",
+        "move_B"
+      ],
+      [
+        "move_B",
+        "move_C"
+      ],
+      [
+        "move_B",
+        "repeat"
+      ],
+      [
+        "move_C",
+        "block_ABC"
+      ],
+      [
+        "move_C",
+        "block_B"
+      ],
+      [
+        "move_C",
+        "block_BC"
+      ],
+      [
+        "move_C",
+        "block_C"
+      ],
+      [
+        "move_C",
+        "clear"
+      ],
+      [
+        "move_C",
+        "invalid"
+      ],
+      [
+        "move_C",
+        "move_A"
+      ],
+      [
+        "move_C",
+        "move_B"
+      ],
+      [
+        "move_C",
+        "move_C"
+      ],
+      [
+        "move_C",
+        "repeat"
+      ],
+      [
+        "repeat",
+        "block_ABC"
+      ],
+      [
+        "repeat",
+        "block_B"
+      ],
+      [
+        "repeat",
+        "block_BC"
+      ],
+      [
+        "repeat",
+        "block_C"
+      ],
+      [
+        "repeat",
+        "clear"
+      ],
+      [
+        "repeat",
+        "invalid"
+      ],
+      [
+        "repeat",
+        "move_A"
+      ],
+      [
+        "repeat",
+        "move_B"
+      ],
+      [
+        "repeat",
+        "move_C"
+      ],
+      [
+        "repeat",
+        "repeat"
+      ]
+    ],
+    "policy_blocked_actor_counts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "possible_ordered_action_pairs": 100,
+    "repeated_policy_blocked_actor_counts": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "topology_metrics": {
+      "branching_tree_3_switches_6_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 6,
+        "maximum_switch_hops": 2,
+        "reachable_directed_host_pairs": 30,
+        "switches": 3
+      },
+      "deep_tree_7_switches_8_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 8,
+        "maximum_switch_hops": 4,
+        "reachable_directed_host_pairs": 56,
+        "switches": 7
+      },
+      "generated_asymmetric_5_switches_7_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 7,
+        "maximum_switch_hops": 3,
+        "reachable_directed_host_pairs": 42,
+        "switches": 5
+      },
+      "generated_broom_5_switches_8_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 8,
+        "maximum_switch_hops": 3,
+        "reachable_directed_host_pairs": 56,
+        "switches": 5
+      },
+      "generated_chain_3_switches_4_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 4,
+        "maximum_switch_hops": 2,
+        "reachable_directed_host_pairs": 12,
+        "switches": 3
+      },
+      "generated_chain_and_island_5_switches_8_hosts": {
+        "components": 2,
+        "disconnected_directed_host_pairs": 14,
+        "hosts": 8,
+        "maximum_switch_hops": 3,
+        "reachable_directed_host_pairs": 42,
+        "switches": 5
+      },
+      "generated_star_4_switches_6_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 6,
+        "maximum_switch_hops": 2,
+        "reachable_directed_host_pairs": 30,
+        "switches": 4
+      },
+      "isolated_host_2_switches_4_hosts": {
+        "components": 2,
+        "disconnected_directed_host_pairs": 6,
+        "hosts": 4,
+        "maximum_switch_hops": 0,
+        "reachable_directed_host_pairs": 6,
+        "switches": 2
+      },
+      "partitioned_4_switches_6_hosts": {
+        "components": 2,
+        "disconnected_directed_host_pairs": 18,
+        "hosts": 6,
+        "maximum_switch_hops": 1,
+        "reachable_directed_host_pairs": 12,
+        "switches": 4
+      },
+      "single_switch_3_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 3,
+        "maximum_switch_hops": 0,
+        "reachable_directed_host_pairs": 6,
+        "switches": 1
+      },
+      "single_switch_5_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 5,
+        "maximum_switch_hops": 0,
+        "reachable_directed_host_pairs": 20,
+        "switches": 1
+      },
+      "two_switches_4_hosts": {
+        "components": 1,
+        "disconnected_directed_host_pairs": 0,
+        "hosts": 4,
+        "maximum_switch_hops": 1,
+        "reachable_directed_host_pairs": 12,
+        "switches": 2
+      }
+    }
+  },
+  "file_sha256": {
+    "INDEX.md": "24659d06d272ab279d7e461078a86e543c1b9cfd6e111181e83ee4db82080ee1",
+    "baseline_cases.json": "00e2b0c510d7123335a3cd4ed6731737299b21cde2c7246e9290c99437120998",
+    "existing_topologies.json": "dcd6663861b97880c398f15f3cded90516166c36ebb0bb8033d14e7467ed67be",
+    "histories.json": "d165a30d2c862e7897c43a3e8f5b60536d8093d8984b7aa48f5d60ab5497f1c7",
+    "representative_topologies.json": "9da44e114ca43ca07115f388f00ec687158d966452e6c43c80bcfacd63443695",
+    "topologies.json": "8a5f651df5625549c245615e65c13ba2b4ec672d87489151fd87b2159c6bf12d"
+  },
+  "generator_version": 1,
+  "histories": 20,
+  "limits": [
+    "Action-pair category coverage is not exhaustive controller-state coverage.",
+    "Policies vary three role hosts; extra hosts remain allowed by policy.",
+    "Movement renumbers a port on the same switch, not cross-switch roaming.",
+    "Generated histories begin learned and cached; original cases retain cold-start coverage.",
+    "No concurrent updates, link failures, switch reconnects, or looped networks.",
+    "Generation audits are not evidence of successful Mininet execution."
+  ],
+  "new_topologies": 5,
+  "phases": [
+    {
+      "case_executions_per_controller": 105,
+      "cases": "baseline_cases.json",
+      "configurations": "existing_topologies.json",
+      "name": "existing_baseline"
+    },
+    {
+      "case_executions_per_controller": 60,
+      "cases": "histories.json",
+      "configurations": "representative_topologies.json",
+      "name": "generated_histories"
+    },
+    {
+      "case_executions_per_controller": 75,
+      "cases": "baseline_cases.json",
+      "configurations": "topologies.json",
+      "name": "generated_topologies"
+    }
+  ],
+  "python_version": "3.12.2",
+  "seed": 20261217,
+  "source_sha256": {
+    "development_cases.json": "6921171b8adac789c36e1b3840523c197a888bfdb199fc6c97462164b6e9d986",
+    "generate_coverage.py": "8977238f0540a6a4264c352ac04d79af7d0dca77eb66232046b5d1205c33f1a4",
+    "history_sequences/current_capabilities.json": "20cbf80116353beec34bf510656e2ab1426a06ef54f3e31d04b09607b0c3e467",
+    "network_configurations.json": "4f1b50e17877e6f480e47b455507468f7e5d41e07be4f7fac71214672dfc515c"
+  }
+}
