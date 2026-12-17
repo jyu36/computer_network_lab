@@ -117,6 +117,7 @@ class RealEngineControls(unittest.TestCase):
             report = json.loads((output / "report.json").read_text())
             self.assertEqual(report["snapshots"][0]["status"], expected, report)
             self.assertEqual(process.returncode, {"PASS": 0, "FAIL": 1, "INCONCLUSIVE": 2}[expected], report)
+            return report
 
     def test_allowed_single_switch(self):
         self.run_snapshot(fixture()[1], "PASS")
@@ -147,7 +148,9 @@ class RealEngineControls(unittest.TestCase):
     def test_controller_decisions_remain_unknown(self):
         _, snapshot = fixture()
         snapshot["flows"]["s1"] = "priority=0 actions=CONTROLLER:65535"
-        self.run_snapshot(snapshot, "INCONCLUSIVE")
+        report = self.run_snapshot(snapshot, "INCONCLUSIVE")
+        queries = report["snapshots"][0]["queries"]
+        self.assertTrue(all(q["unresolved_kinds"] == ["controller"] for q in queries))
 
     def test_allowed_across_two_switches(self):
         self.run_snapshot(fixture(two_switches=True)[1], "PASS")

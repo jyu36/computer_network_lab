@@ -22,6 +22,7 @@ from Helpers.environment import validate_test_environment
 from Helpers.topology import load_configurations
 from Helpers.results import save_results, format_summary, BehaviorFailure
 from Helpers.netplumber_environment import NetPlumberEnvironment, verify_case
+from Helpers.combined_environment import CombinedEnvironment, verify_combined_case
 
 
 def main():
@@ -29,7 +30,7 @@ def main():
     # Read the controller path, test stage, and evidence settings from the command.
     argument_parser = argparse.ArgumentParser(description=__doc__)
     argument_parser.add_argument("--stage", choices=REQUIREMENT_STAGES, default=None)
-    argument_parser.add_argument("--oracle", choices=["packets", "netplumber"], default="packets")
+    argument_parser.add_argument("--oracle", choices=["packets", "netplumber", "combined"], default="packets")
     argument_parser.add_argument("--fave-root", type=Path,
                                  help="External built FaVe/NetPlumber checkout for --oracle netplumber")
     argument_parser.add_argument("--include-history-cases", action="store_true",
@@ -124,7 +125,7 @@ def main():
         "--pair-seed", type=int, default=0, help="Reproduce the selected host pairs"
     )
     options = argument_parser.parse_args()
-    if options.oracle == "netplumber":
+    if options.oracle in {"netplumber", "combined"}:
         if options.stock_controller_mode:
             argument_parser.error("NetPlumber mode currently requires the feature-controller API")
         if not options.plan and not options.list_cases and (
@@ -276,7 +277,8 @@ def main():
             )
             case_evidence_directory.mkdir(parents=True)
             options.network_configuration = copy.deepcopy(configuration)
-            environment_class = NetPlumberEnvironment if options.oracle == "netplumber" else NetworkTestEnvironment
+            environment_class = {"netplumber": NetPlumberEnvironment, "combined": CombinedEnvironment,
+                                 "packets": NetworkTestEnvironment}[options.oracle]
             test_environment = environment_class(
                 options, test_case, case_evidence_directory
             )
@@ -342,10 +344,11 @@ def main():
                 test_result["cleanup_seconds"] = round(
                     time.monotonic() - cleanup_started, 3
                 )
-            if options.oracle == "netplumber":
+            if options.oracle in {"netplumber", "combined"}:
                 verification_started = time.monotonic()
                 try:
-                    verify_case(test_environment, test_result)
+                    verification = verify_combined_case if options.oracle == "combined" else verify_case
+                    verification(test_environment, test_result)
                 except Exception as error:
                     test_result.update(status="ERROR", verification_error=repr(error),
                                        error="NetPlumber verification failed; inspect case evidence")
@@ -375,6 +378,10 @@ def main():
                     ),
                     flush=True,
                 )
+                if options.oracle == "combined":
+                    print("  execution=%s; snapshots=%s; assurance=%s" %
+                          (test_result.get("execution_status"), test_result.get("snapshot_verification_status"),
+                           test_result.get("assurance")), flush=True)
     # Return success only when every selected case passed.
     save_results(evidence_directory, case_results)
     print(format_summary(case_results))

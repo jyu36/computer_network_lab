@@ -45,6 +45,8 @@ def run_plan(plan, np, socks, directory):
         socks, [plan["unknown_port"]], "existential", "", None,
         {"type": "true"}, 2000000)
     outcomes = []
+    unknown_rules = {(r["table"] << 32) + r["index"]: r.get("unknown_kinds", [])
+                     for r in plan["rule_map"]}
     for query in plan["queries"]:
         source = np.add_source(socks, 3000000, [query["header"]], None,
                                [query["source_port"]])
@@ -58,8 +60,13 @@ def run_plan(plan, np, socks, directory):
         delivered = sorted(h for h, probe in probes.items()
                            if any(probe in path for path in paths))
         unknown = any(unknown_probe in path for path in paths)
+        kinds = sorted({kind for path in paths if unknown_probe in path
+                        for node in path for kind in unknown_rules.get(node, [])})
+        if unknown and not kinds:
+            kinds = ["unknown"]
         outcomes.append(dict(query, delivered_hosts=delivered,
                              unresolved_controller_or_action=unknown,
+                             unresolved_kinds=kinds,
                              status=classify(query, delivered, unknown)))
         np.remove_source(socks, source)
     return outcomes

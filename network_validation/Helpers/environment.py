@@ -567,6 +567,11 @@ class NetworkTestEnvironment(PacketObserver):
                 raise RuntimeError(
                     "Cannot determine matched forwarding counter on " + switch
                 )
+            if not re.fullmatch(r"(?:output:)?\d+", rule["actions"].strip()):
+                raise BehaviorFailure(
+                    "cached_forwarding_missing", "Matched rule is not cached unicast forwarding on " + switch,
+                    source=source_host_name, destination=destination_host_name, rule=rule,
+                )
             counts[switch] = rule["packets"]
         return counts
 
@@ -603,17 +608,22 @@ class NetworkTestEnvironment(PacketObserver):
         self.configuration.attachments[moved_host_name] = (switch, new_port)
         peer = next(host for host in self.host_names if host != moved_host_name)
         self.send_test_packets(moved_host_name, peer, packet_kind="arp")
+        last_observed_port = [None]
+        def moved_location_is_ready():
+            try:
+                status = self.get_controller_status()
+            except OSError as error:
+                raise RuntimeError("Controller status unavailable while checking host movement") from error
+            last_observed_port[0] = status.get("learned", {}).get(str(int(switch[1:])), {}).get(
+                host_mac_address(moved_host_name))
+            return last_observed_port[0] == new_port
         try:
-            wait_for_condition(
-                lambda: self.get_controller_status()
-                .get("learned", {})
-                .get(str(int(switch[1:])), {})
-                .get(host_mac_address(moved_host_name))
-                == new_port
-            )
+            wait_for_condition(moved_location_is_ready)
         except TimeoutError as error:
             raise BehaviorFailure(
-                "host_location", "Moved source was not learned on port %d" % new_port
+                "host_location", "Moved source was not learned on port %d" % new_port,
+                expected=new_port, observed=last_observed_port[0], previous_port=old_port,
+                host=moved_host_name,
             ) from error
         self.wait_for_controller_updates()
         self.save_network_snapshot("after_move")

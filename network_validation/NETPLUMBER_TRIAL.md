@@ -117,12 +117,60 @@ Exit codes are 0 for resolved passing results, 1 for failures, and 2 if any erro
 
 Initial learning snapshots and other uncached paths may be inconclusive. Do not fabricate forwarding edges from the controller's learned-host API to make these pass. Existing packet tests cover actual controller decisions. Once the first captured snapshots are understood, repeat for the other controllers and histories.
 
+## Combined validation: one passing control and all existing mutants
+
+The combined mode runs the original packet, ping, and cached-rule counter checks
+alongside NetPlumber. At learning, policy replacement, movement, invalid-policy
+rejection, and final checkpoints, it additionally checks every ordered host pair
+with real packets. Once hosts are deliberately learned, the captures also check
+other hosts for unintended delivery. This exercises the actual Python controller
+on paths where the switch sends packets to CONTROLLER.
+
+Immediate snapshots are saved before these additional probes; settled snapshots
+are saved afterward. The added traffic can change learned forwarding state, so
+this is an instrumented version of each history, not an identical packet trace.
+The immediate snapshots retain evidence that later learning could otherwise hide.
+
+On Ubuntu, after pulling the current code:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+git pull --ff-only
+bash network_validation/run_combined_mutations.sh
+```
+
+This first runs the adapter checks, including seven actual-engine controls. It
+then runs all 15 cases (nine original cases plus six histories) on
+`single_switch_3_hosts` for these four controllers, sequentially:
+
+1. `reference_controller`: the passing control, which must pass all cases before proceeding.
+2. `wrong_output_port`: must expose incorrect delivery in the known-destination case.
+3. `stale_host_location`: must retain the old learned port in the host-movement case.
+4. `cached_policy_bypass`: must leak packets to a blocked destination in the cached-path policy case.
+
+There are 60 planned case executions. Errors, missing cases, timeouts, or unrelated
+failures do not count as detecting a bug. An invalid run stops validation. The
+final success message is `Mutation validation: PASS`, meaning that the passing
+control completed and all three intended defects were detected. Individual faulty
+controller suites are expected to report FAIL. Results and console logs are saved
+under the printed `~/verifier-trial/combined-mutants.*/results` directory, with
+`mutation_report.json` recording completeness, source hashes, and findings.
+
+The summary keeps `execution_status`, `snapshot_verification_status`,
+`netplumber_counts`, and `settled_snapshot_counts` separate. A functional case may
+PASS with `EXECUTION_PASS_WITH_PARTIAL_SNAPSHOT_PROOF` only when execution checks
+complete and the remaining symbolic unknowns are exclusively controller-bound
+paths. The raw formal result remains INCONCLUSIVE. Unsupported behavior, missing
+evidence, and incomplete execution cannot receive this result. A violation found
+by either checker remains a failure. This validates the tested histories and
+packet classes; it does not establish that a controller has no bugs.
+
 ## Exact supported scope
 
 - Table 0, exact source/destination MAC and ingress-port matches, and ordinary physical output/drop.
 - A 96-bit symbolic header stores the two 48-bit MACs. Each query fixes the source/destination endpoint MACs; packet fields not matched by these tables remain unconstrained. This is not a test of arbitrary spoofed MACs, broadcast/multicast destinations, malformed packets, or controller code.
-- Separate engine tables per physical ingress prevent an ingress-specific rule from changing another ingress's precedence. OVS priorities are sorted descending and translated into ascending engine rule indices. Physical output back to its input port is suppressed; explicit IN_PORT actions remain unresolved in this initial version.
-- CONTROLLER, FLOOD, ALL, LOCAL, action lists, and other unsupported actions lead to a separate unknown sink, not a drop. Unsupported match fields reject the snapshot because their overlap cannot safely be guessed.
+- Separate engine tables per physical ingress prevent an ingress-specific rule from changing another ingress's precedence. OVS priorities are sorted descending and translated into ascending engine rule indices. Physical output back to its input port is suppressed; explicit IN_PORT output is modeled.
+- Explicit FLOOD and ALL actions are modeled using live physical ports, respecting NO_FLOOD for FLOOD. Unmapped output ports remain unresolved. CONTROLLER, LOCAL, action lists, and other unsupported actions lead to a separate unknown sink, not a drop. Unsupported match fields reject the snapshot because their overlap cannot safely be guessed. Static FLOOD support does not predict a Python controller's Packet-Out decisions.
 - Cookie-filtered deletions need not be reimplemented: each captured state is independently rebuilt from the actual OVS rule dump. This is not a live update-stream verifier.
 - Checks reachability/isolation, not a standalone proof of loop freedom or equivalence of Python programs. Multiple switches and partitions in the existing forest configurations are supported; untested topologies are not generated automatically.
 - Captures follow the harness's synchronization boundaries. Multiple switches are read sequentially, not atomically; interpret them as a fixed-state model only while the experiment is quiescent. No claims cover intermediate update states or packet timing.

@@ -132,9 +132,19 @@ def verify_case(environment, result):
     result["netplumber_counts"] = {
         status: sum(entry.get("counts", {}).get(status, 0) for entry in entries)
         for status in ("PASS", "FAIL", "INCONCLUSIVE")}
-    if result["status"] != "PASS":
-        return  # Preserve a prior scenario/API/cleanup finding.
     statuses = [entry["status"] for entry in entries]
+    result["unresolved_kinds"] = sorted({kind for entry in entries for query in entry.get("queries", [])
+                                         for kind in query.get("unresolved_kinds", [])})
+    settled = [entry for entry in entries
+               if entry.get("metadata", {}).get("scenario_action", "").startswith("settled_after_")]
+    result["settled_snapshot_counts"] = {status: sum(entry["status"] == status for entry in settled)
+                                         for status in ("PASS", "FAIL", "INCONCLUSIVE", "ERROR")}
+    result["snapshot_verification_status"] = (
+        "ERROR" if len(entries) != len(environment.verifier_snapshots) or "ERROR" in statuses else
+        "FAIL" if "FAIL" in statuses else "INCONCLUSIVE" if "INCONCLUSIVE" in statuses else
+        "PASS" if statuses and all(s == "PASS" for s in statuses) else "ERROR")
+    if result["status"] != "PASS":
+        return  # Preserve a prior scenario/API/cleanup finding, retaining proof coverage.
     if len(entries) != len(environment.verifier_snapshots) or "ERROR" in statuses:
         result.update(status="ERROR", error="Incomplete/unsupported verifier analysis; inspect report")
     elif "FAIL" in statuses:

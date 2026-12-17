@@ -129,9 +129,22 @@ def compile_snapshot(snapshot):
             for index, rule in enumerate(selected, 1):
                 action = rule["actions"].strip()
                 out = []
+                unknown_kinds = []
                 if action.lower() not in ("", "drop"):
                     numeric = re.fullmatch(r"(?:output:)?(\d+)", action)
-                    if numeric and int(numeric[1]) in outputs:
+                    named = action.upper().removeprefix("OUTPUT:")
+                    if named == "IN_PORT":
+                        out = [outputs[port]] if sends(sw, port) else []
+                    elif named in {"FLOOD", "ALL"}:
+                        out = [output for egress, output in outputs.items()
+                               if egress != port and sends(sw, egress)
+                               and (named == "ALL" or "NO_FLOOD" not in flags(sw, egress))]
+                        extra_ports = [p for p in states[sw] if p not in topology[sw] and sends(sw, p)
+                                       and (named == "ALL" or "NO_FLOOD" not in flags(sw, p))]
+                        if extra_ports:
+                            out.append(unknown_output)
+                            unknown_kinds.append("unmapped_port")
+                    elif numeric and int(numeric[1]) in outputs:
                         egress = int(numeric[1])
                         # Ordinary physical output back to ingress is suppressed by OVS.
                         if egress != port and sends(sw, egress):
@@ -140,14 +153,18 @@ def compile_snapshot(snapshot):
                         # An absent physical OpenFlow port cannot deliver a packet.
                         out = []
                     else:
-                        # Includes CONTROLLER, FLOOD, ALL, LOCAL and unknown actions.
+                        # Controller decisions, LOCAL and unknown actions need more information.
                         out = [unknown_output]
-                        unknown_actions.append({"switch": sw, "in_port": port, "action": action})
+                        kind = ("controller" if re.fullmatch(r"(?:output:)?CONTROLLER(?::\d+)?", action, re.I)
+                                or action == "output:4294967293" else "unsupported_action")
+                        unknown_kinds.append(kind)
+                        unknown_actions.append({"switch": sw, "in_port": port, "action": action, "kind": kind})
                 if not receives(sw, port):
                     continue
                 compiled.append([tid, index, [inputs[(sw, port)]], out, rule["vector"], None, None])
                 rule_map.append({"table": tid, "index": index, "switch": sw,
-                                 "in_port": port, "priority": rule["priority"], "raw": rule["raw"]})
+                                 "in_port": port, "priority": rule["priority"], "raw": rule["raw"],
+                                 "unknown_kinds": unknown_kinds})
             tables.append({"id": tid, "ports": [inputs[(sw, port)], unknown_output] + list(outputs.values()),
                            "rules": compiled})
     queries = []

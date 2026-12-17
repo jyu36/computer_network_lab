@@ -36,6 +36,10 @@ def save_results(directory, results):
                 "oracle",
                 "netplumber_counts",
                 "verification_seconds",
+                "execution_status",
+                "snapshot_verification_status",
+                "assurance",
+                "settled_snapshot_counts",
                 "error",
             ],
             extrasaction="ignore",
@@ -49,6 +53,8 @@ def format_summary(results):
     lines = [
         "Configuration                 Base     Block    Move     Runtime  Outcome"
     ]
+    if any(row.get("oracle") == "combined" for row in results):
+        lines.insert(0, "COMBINED: case PASS includes execution evidence; unresolved snapshot proofs remain reported separately.")
     if any(row.get("profile") == "sampled" for row in results):
         lines.insert(
             0,
