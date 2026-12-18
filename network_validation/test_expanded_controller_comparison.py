@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from run_controller_comparison import REPO, ROOT, PHASES, build_plan, collect, save, run_job
+from run_controller_comparison import REPO, ROOT, PHASES, build_plan, collect, save, run_job, write_status
 from run_generated_coverage import experiment_home
 
 
@@ -94,6 +94,17 @@ class ControllerComparisonTests(unittest.TestCase):
             save(path, {"complete": True})
             self.assertEqual(json.loads(path.read_text()), {"complete": True})
             self.assertFalse(path.with_suffix(".tmp").exists())
+
+    def test_stopped_status_replaces_running_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            write_status(output, "RUNNING", "job one")
+            self.assertTrue((output / "STATUS.txt").read_text().startswith("RUNNING\n"))
+            write_status(output, "STOPPED_ERROR", "startup exception")
+            text = (output / "STATUS.txt").read_text()
+            self.assertTrue(text.startswith("STOPPED_ERROR\n"))
+            self.assertIn("startup exception", text)
+            self.assertFalse((output / "STATUS.tmp").exists())
 
     def test_job_runs_child_and_preserves_previous_attempt_before_retry(self):
         with tempfile.TemporaryDirectory() as directory:

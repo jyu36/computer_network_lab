@@ -74,7 +74,14 @@ def save(path, report):
     temporary.replace(path)
 
 
-def run_job(job):
+def write_status(output, state, detail):
+    stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    temporary = output / "STATUS.tmp"
+    temporary.write_text("%s\nUpdated: %s\nBatch PID: %d\n%s\n" % (state, stamp, os.getpid(), detail))
+    temporary.replace(output / "STATUS.txt")
+
+
+def run_job(job, heartbeat=None):
     target = Path(job["output"])
     if target.exists():
         # Never overwrite evidence from an interrupted/invalid attempt.
@@ -100,6 +107,9 @@ def run_job(job):
                     position = progress.tell()
                 if lines:
                     print("  " + lines[-1], flush=True)
+                if heartbeat:
+                    heartbeat(process.pid, round(time.monotonic() - started, 1),
+                              lines[-1] if lines else "Waiting for current test/checker output")
         except BaseException:
             try:
                 os.killpg(process.pid, signal.SIGINT)
@@ -167,6 +177,7 @@ def main():
         report = {"plan": plan, "complete": False, "runs": {},
                   "started_utc": datetime.datetime.now(datetime.timezone.utc).isoformat()}
     save(path, report)
+    write_status(args.output, "RUNNING", "Preparing first unfinished job")
     try:
         for number, job in enumerate(plan["jobs"], 1):
             previous = report["runs"].get(job["id"], {})
@@ -177,20 +188,31 @@ def main():
             if digest(Path(plan["sources"][job["controller"]]["path"]).read_bytes()) != plan["sources"][job["controller"]]["sha256"]:
                 raise ValueError("Controller source changed during batch")
             print("[%d/%d] %s" % (number, len(plan["jobs"]), job["id"]), flush=True)
-            result = run_job(job)
+            def heartbeat(pid, elapsed, detail):
+                write_status(args.output, "RUNNING", "Job %d/%d: %s\nTest PID: %d; job elapsed: %.1fs\n%s" %
+                             (number, len(plan["jobs"]), job["id"], pid, elapsed, detail))
+            heartbeat(0, 0, "Starting job")
+            result = run_job(job, heartbeat)
             report["runs"][job["id"]] = result
             save(path, report)
             print("  %s %s" % (result["suite_outcome"], result["case_counts"]), flush=True)
             if result["suite_outcome"] == "INVALID":
+                write_status(args.output, "STOPPED_ERROR", "Job: %s\nCounts: %s\nInspect: %s" %
+                             (job["id"], result["case_counts"], Path(job["output"]) / "console.log"))
                 print("Stopped on incomplete/error evidence. Inspect", Path(job["output"]) / "console.log", flush=True)
                 return 2
     except KeyboardInterrupt:
         save(path, report)
+        write_status(args.output, "INTERRUPTED", "Completed jobs saved; batch is not running")
         print("Interrupted; saved completed jobs. Rerun with --resume.", flush=True)
         return 130
+    except Exception as error:
+        write_status(args.output, "STOPPED_ERROR", repr(error))
+        raise
     report["complete"] = True
     report["case_counts"] = dict(Counter(row["status"] for result in report["runs"].values() for row in result["cases"]))
     save(path, report)
+    write_status(args.output, "COMPLETED", "Case results: %s\nReport: %s" % (report["case_counts"], path))
     print("Comparison completed:", report["case_counts"], flush=True)
     print("Report:", path, flush=True)
     return 1 if report["case_counts"].get("FAIL") else 0

@@ -38,6 +38,24 @@ except ModuleNotFoundError as error:
         raise  # Do not hide a broken installation or a missing dependency inside Mininet.
     Mininet = OVSSwitch = RemoteController = None
 
+
+class SocketRemoteController(RemoteController if RemoteController is not None else object):
+    """Probe TCP readiness without passing binary OpenFlow replies through telnet.
+
+    RemoteController.checkListening dispatches to this method during construction.
+    Actual switch connections and the existing OpenFlow/API readiness checks remain
+    responsible for protocol readiness; a successful TCP connection is not proof
+    of controller correctness.
+    """
+
+    def isListening(self, ip, port):
+        try:
+            with socket.create_connection((ip, port), timeout=0.2):
+                return True
+        except OSError:
+            return False
+
+
 VALIDATION_DIRECTORY = Path(__file__).resolve().parents[1]
 REQUIREMENT_STAGES = ["base", "blocklist", "movement", "runtime"]
 
@@ -296,7 +314,7 @@ class NetworkTestEnvironment(PacketObserver):
         self.network = Mininet(controller=None, switch=OVSSwitch, build=False)
         self.network.addController(
             "c0",
-            controller=RemoteController,
+            controller=SocketRemoteController,
             ip="127.0.0.1",
             port=self.options.openflow_port,
         )

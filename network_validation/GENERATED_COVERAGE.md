@@ -221,3 +221,12 @@ output directory instead. The comparison does not mutate controller code or
 silently regenerate experiments. A full matrix may take substantial time; no
 runtime estimate has been measured yet. `--phase existing_baseline` (or another
 single phase) is available for a deliberately smaller comparison.
+
+`STATUS.txt` in the batch output directory records RUNNING, STOPPED_ERROR,
+INTERRUPTED, or COMPLETED, with a UTC update time and batch PID. During jobs it
+updates approximately every ten seconds. Use `cat` to read its current contents;
+an old RUNNING timestamp alone does not establish that the process is alive.
+Infrastructure errors still require investigation; no automatic retry turns an
+error into a controller PASS. The startup adapter uses a TCP-only RemoteController
+probe so binary OpenFlow replies cannot be decoded by Mininet's telnet check.
+The installed Mininet package and all controller implementations are unchanged.
