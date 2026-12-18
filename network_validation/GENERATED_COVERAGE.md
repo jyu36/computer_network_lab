@@ -164,3 +164,60 @@ histories, run the saved set on the reference first and inspect the correspondin
 faulty-controller runs; a crash, error, or inconclusive result never establishes
 successful mutation detection. Freeze the final selected matrix before comparing
 all eight original/refactored research controllers.
+
+## Run the eight frozen original/refactored controllers
+
+`run_controller_comparison.py` reads `controller_refactoring/paired_evaluation.json`
+and verifies every controller's frozen source hash. It selects Attempts 01, 02,
+05 and the feature-complete Ryu reference, each original and refactored. It does
+not select the deliberate mutants or editable refactoring workspaces.
+
+Preview all three saved phases without starting any networking:
+
+```bash
+python3 network_validation/run_controller_comparison.py --all-phases \
+  --output "$HOME/verifier-trial/eight-controller-comparison-v1" --plan
+```
+
+The full matrix is **1,920 case executions**: 840 existing-scenario/existing-network
+cases, 480 generated-scenario cases on the three representative existing networks,
+and 600 existing-scenario cases on the five new networks. This is the three-phase
+matrix, not every scenario crossed with all 12 topologies. There are 120 sequential
+jobs, each one controller on one topology for 15 or 20 independent cases. Scenarios
+start with fresh controller/network state. Original/refactored pairs use identical
+inputs and are run consecutively within each topology/phase.
+
+On Ubuntu, launch the batch so that terminal disconnection does not terminate it:
+
+```bash
+cd ~/sdn-project/computer_network_lab
+git pull --ff-only
+mkdir -p "$HOME/verifier-trial"
+sudo -v
+sudo -n nohup /usr/bin/python3 network_validation/run_controller_comparison.py \
+  --all-phases --output "$HOME/verifier-trial/eight-controller-comparison-v1" \
+  > "$HOME/verifier-trial/eight-controller-comparison-v1.log" 2>&1 < /dev/null &
+```
+
+Ubuntu must remain running; nohup does not prevent the machine/VM from sleeping.
+View progress with `tail -f ~/verifier-trial/eight-controller-comparison-v1.log`.
+Ctrl+C in that viewer stops the viewer, not the background batch. Avoid running
+another Mininet evaluation concurrently on the same VM.
+
+The output directory must be new on first launch. `comparison_report.json`
+records the plan, source hashes, timing, case results, and completion after each
+job. Each job also has a `console.log` and full harness evidence. Behavioral FAIL
+results are retained and the comparison continues; incomplete/error/inconclusive
+case evidence stops the batch with exit code 2. This prevents those outcomes from
+being treated as controller correctness failures. Exit 0 means all selected cases
+passed; exit 1 means a complete comparison includes behavioral failures.
+
+After an interruption or invalid run, use the same command with `--resume` added.
+It rechecks saved evidence, skips completed PASS/FAIL jobs, and preserves/retries
+incomplete jobs. A batch lock rejects another comparison batch that is still
+running. Resume requires the same controller files, evaluator sources, saved
+corpus, output path and phase selection. If code changes are needed, use a new
+output directory instead. The comparison does not mutate controller code or
+silently regenerate experiments. A full matrix may take substantial time; no
+runtime estimate has been measured yet. `--phase existing_baseline` (or another
+single phase) is available for a deliberately smaller comparison.

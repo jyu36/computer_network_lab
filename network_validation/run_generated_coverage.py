@@ -2,11 +2,20 @@
 """Run one explicit phase/topology selection from an already saved coverage corpus."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 
 from generate_coverage import ROOT, digest, validate_saved
+
+
+def experiment_home():
+    """Resolve the invoking Ubuntu user's paths even when launched through sudo."""
+    if os.geteuid() == 0 and os.environ.get("SUDO_USER"):
+        import pwd
+        return Path(pwd.getpwnam(os.environ["SUDO_USER"]).pw_dir)
+    return Path.home()
 
 
 def prepare(corpus, phase_name, configurations, all_configurations, controller, fave, ryu, output):
@@ -48,8 +57,8 @@ def main():
     selection.add_argument("--configuration", action="append", help="Repeat for multiple saved topologies")
     selection.add_argument("--all-configurations", action="store_true", help="Explicitly select the entire phase")
     parser.add_argument("--controller", type=Path, default=ROOT / "controller_variants/reference_controller.py")
-    parser.add_argument("--fave-root", type=Path, default=Path.home() / "verifier-trial/fave-project")
-    parser.add_argument("--ryu-manager", default=str(Path.home() / "sdn-project/.venv/bin/ryu-manager"))
+    parser.add_argument("--fave-root", type=Path, default=experiment_home() / "verifier-trial/fave-project")
+    parser.add_argument("--ryu-manager", default=str(experiment_home() / "sdn-project/.venv/bin/ryu-manager"))
     parser.add_argument("--output", type=Path, help="New result directory, required for execution")
     parser.add_argument("--plan", action="store_true", help="Validate and print the plan; never start networking")
     args = parser.parse_args()
