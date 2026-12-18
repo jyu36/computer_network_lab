@@ -46,6 +46,15 @@ class ControllerComparisonTests(unittest.TestCase):
         self.assertEqual(len(plan["jobs"]), 24)
         self.assertEqual(plan["planned_case_executions"], 480)
 
+    def test_original_only_scope_excludes_all_generated_scenarios_and_topologies(self):
+        plan = self.plan(Path("/unused/results"), ["existing_baseline"])
+        self.assertEqual(len(plan["jobs"]), 56)
+        self.assertEqual(plan["planned_case_executions"], 840)
+        self.assertTrue(all(len(j["cases"]) == 15 for j in plan["jobs"]))
+        self.assertTrue(all(not case.startswith("generated_") for j in plan["jobs"] for case in j["cases"]))
+        self.assertTrue(all(not j["configuration"].startswith("generated_") for j in plan["jobs"]))
+        self.assertTrue(all("--stop-on-error" in j["command"] for j in plan["jobs"]))
+
     def test_missing_pair_duplicate_or_wrong_hash_is_rejected(self):
         original = json.loads((REPO / "controller_refactoring/paired_evaluation.json").read_text())
         with tempfile.TemporaryDirectory() as directory:

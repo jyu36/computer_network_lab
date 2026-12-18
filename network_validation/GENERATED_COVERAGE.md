@@ -230,3 +230,21 @@ Infrastructure errors still require investigation; no automatic retry turns an
 error into a controller PASS. The startup adapter uses a TCP-only RemoteController
 probe so binary OpenFlow replies cannot be decoded by Mininet's telnet check.
 The installed Mininet package and all controller implementations are unchanged.
+
+## Deadline run: original scenarios and original topologies only
+
+On Ubuntu, `bash network_validation/run_original_comparison.sh` runs the adapter
+controls and the previously affected `known_destination_forwarding` scenario in
+the foreground first. Only if both pass does it launch the eight-controller,
+original-15-scenario, original-seven-topology comparison (840 case executions).
+The 20 generated scenarios and five generated topologies are excluded. Every
+invocation creates a fresh evidence directory and preserves prior results.
+
+This launcher intentionally stays in the foreground so startup failures and a
+stopped batch are visible immediately. Keep the terminal and Ubuntu running.
+Batch jobs stop after the first ERROR or INCONCLUSIVE case, save the evidence,
+and show STOPPED_ERROR; ordinary behavioral failures remain comparison results.
+The comparison tests all eight controllers on the smallest topology first,
+giving a complete same-topology comparison before moving to larger layouts.
+The full 840-case matrix may still exceed a short deadline; use completed jobs
+for an explicitly partial report rather than claiming unrun cases passed.

@@ -30,6 +30,8 @@ def main():
     # Read the controller path, test stage, and evidence settings from the command.
     argument_parser = argparse.ArgumentParser(description=__doc__)
     argument_parser.add_argument("--stage", choices=REQUIREMENT_STAGES, default=None)
+    argument_parser.add_argument("--stop-on-error", action="store_true",
+                                 help="Save results and stop after an infrastructure error or unresolved case")
     argument_parser.add_argument("--oracle", choices=["packets", "netplumber", "combined"], default="packets")
     argument_parser.add_argument("--fave-root", type=Path,
                                  help="External built FaVe/NetPlumber checkout for --oracle netplumber")
@@ -266,6 +268,7 @@ def main():
     )
     case_results = []
     cleanup_failed = False
+    stop_early = False
     for configuration in configurations:
         print(
             "Running %s: %d cases" % (configuration.name, len(test_cases)), flush=True
@@ -382,6 +385,12 @@ def main():
                     print("  execution=%s; snapshots=%s; assurance=%s" %
                           (test_result.get("execution_status"), test_result.get("snapshot_verification_status"),
                            test_result.get("assurance")), flush=True)
+            if options.stop_on_error and test_result["status"] in {"ERROR", "NOT_RUN", "INCONCLUSIVE"}:
+                print("STOPPED: incomplete/error evidence; remaining cases were not run.", flush=True)
+                stop_early = True
+                break
+        if stop_early:
+            break
     # Return success only when every selected case passed.
     save_results(evidence_directory, case_results)
     print(format_summary(case_results))

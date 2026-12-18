@@ -44,6 +44,7 @@ def build_plan(manifest_path, corpus, phases, fave, ryu, output):
                 target = output / job_id
                 prepared = prepare(corpus, phase, [config["name"]], False,
                                    Path(sources[name]["path"]), fave, ryu, target)
+                prepared["command"].append("--stop-on-error")
                 jobs.append({"id": job_id, "phase": phase, "configuration": config["name"],
                              "controller": name, "cases": [c["id"] for c in cases],
                              "output": str(target.resolve()), "command": prepared["command"]})
